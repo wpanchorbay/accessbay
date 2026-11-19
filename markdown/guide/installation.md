@@ -32,7 +32,7 @@ Next, set [the secret key](/guide/secret-key/).
 
 Buyers download their files and manage their licence keys on a **customer portal page**: a normal WordPress page that
 holds the AccessBay **Customer portal** block (or the `[accessbay_portal]` shortcode). The page is what the thank-you
-page, the My Account menu item, the key email and the key recovery emails link to. Without it none of those links
+page, the My Account menu item, the key email and the sign-in link emails link to. Without it none of those links
 appear, and a buyer has no way in.
 
 - **Created for you.** The first time an administrator opens wp-admin after AccessBay is activated or updated, it adds
@@ -43,16 +43,16 @@ appear, and a buyer has no way in.
   make another. Choose a page again under **Settings → General**, or restore the one you deleted.
 - **Health warning.** The **AccessBay customer portal page** test in **Tools → Site Health** warns when no page is
   chosen, when the page was deleted, is not published, or no longer holds the portal block or shortcode.
-- **How buyers download.** The key email includes a link to the portal. There a buyer signs in, or asks for a sign-in
+- **How buyers download.** The key email includes a link to the portal. There a buyer logs in, or asks for a sign-in
   link by email, and sees their licence keys and the downloads that go with them.
 
-A key recovery or account claim email can only be sent while a portal page is chosen. If one is attempted without it,
+A sign-in link email, or a "Link your orders to your account" email, can only be sent while a portal page is chosen. If one is attempted without it,
 the email is marked failed once, with an alert in the [health results](/guide/health-checks/) naming the cause, and is
 not retried.
 
 ## Deactivating and deleting
 
-Deactivating AccessBay stops its scheduled jobs and keeps everything else.
+Deactivating AccessBay stops its scheduled background tasks and keeps everything else.
 
 Deleting it removes only what is safe to lose: its scheduled actions and temporary data. Your tables, settings,
 licences, orders, customers and user capabilities stay in the database, so a store's records don't vanish because

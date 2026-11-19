@@ -6,7 +6,7 @@ Full text: https://docs.wpanchorbay.com/accessbay/llms-full.txt
 ## Docs Index
 
 - AccessBay: sell software from your own WordPress site: https://docs.wpanchorbay.com/accessbay/
-  Sell plugins, themes and software from your own WordPress site. AccessBay issues licences, delivers updates to paying customers only, and keeps the customer relationship yours.
+  Sell plugins and software from your own WordPress site. AccessBay issues licences, delivers updates to paying customers only, and keeps the customer relationship yours.
 - Changelog: https://docs.wpanchorbay.com/accessbay/changelog/
   What changed in each version of AccessBay and its SDK, newest first.
 - Extension points: https://docs.wpanchorbay.com/accessbay/developers/extension-points/
@@ -21,8 +21,8 @@ Full text: https://docs.wpanchorbay.com/accessbay/llms-full.txt
   Add AccessBay licensing to your own WordPress plugin with the SDK. Install it, prefix it, configure it, test it and release it.
 - Features and use cases: https://docs.wpanchorbay.com/accessbay/features/
   Everything AccessBay does today, grouped by what you do with it, and the kinds of software business it fits.
-- Activations: https://docs.wpanchorbay.com/accessbay/guide/activations/
-  The Activations screen, what each column means, and how to deactivate a site.
+- Sites: https://docs.wpanchorbay.com/accessbay/guide/activations/
+  The Sites screen, what each column means, and how to deactivate a site.
 - Email setup: https://docs.wpanchorbay.com/accessbay/guide/email/
   How AccessBay sends email, how to add email providers, what happens when one fails, and what the email logs keep.
 - Search and filters: https://docs.wpanchorbay.com/accessbay/guide/finding-things/

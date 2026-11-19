@@ -2,13 +2,14 @@
 title: "Known limits"
 description: "What this release of AccessBay leaves out, and how updating from one release to the next is meant to work."
 ---
-AccessBay is a pre-release. This page lists what the current release leaves out, so you can decide whether it fits your store. The [introduction](/guide/introduction/) says what works today.
+This page lists what AccessBay 1.0.0 leaves out, so you can decide whether it fits your store. The [introduction](/guide/introduction/) says what works today.
 
 ## What this release leaves out
 
 - **Native checkout.** Orders come from WooCommerce: a paid WooCommerce order creates the matching AccessBay licence and download. A checkout built into AccessBay, which would let a store sell without WooCommerce, is planned for a later release. Until then you need WooCommerce.
 - **Subscriptions.** Invoice and card renewals collected by AccessBay are planned as a Pro feature in a later release. Renewing a licence by paying again for it, through WooCommerce, is planned earlier.
-- **A WordPress.org listing.** We plan to list the free plugin on WordPress.org. It is not listed yet, so you install AccessBay from a zip.
+- **Themes and apps outside WordPress.** The SDK updates plugins. Licence updates for themes, and for apps outside WordPress, are planned for a later release.
+- **Automatic updates of AccessBay itself.** AccessBay is not listed on WordPress.org and does not update itself yet. Download each release as a zip from the [AccessBay page](https://wpanchorbay.com/plugins/accessbay/) and upload it in Plugins > Add New > Upload Plugin.
 
 ## Setting up products from the command line
 

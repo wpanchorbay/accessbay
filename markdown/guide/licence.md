@@ -2,7 +2,7 @@
 title: "Licence"
 description: "The licences AccessBay and its client SDK are released under, what they mean for plugins you build with the SDK, and how to get the source."
 ---
-AccessBay's plugins are released under the GNU General Public Licence, version 3 or later (GPL-3.0-or-later). The client SDK that you include in the plugins and themes you sell is released under version 2 or later (GPL-2.0-or-later). This page says what each licence covers and what we have not settled. It is not legal advice.
+AccessBay's plugins are released under the GNU General Public Licence, version 3 or later (GPL-3.0-or-later). The client SDK that you include in the plugins you sell is released under version 2 or later (GPL-2.0-or-later). This page says what each licence covers and what we have not settled. It is not legal advice.
 
 ## The AccessBay plugins
 

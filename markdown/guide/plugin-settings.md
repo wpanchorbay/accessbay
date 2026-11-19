@@ -20,28 +20,28 @@ setting, [search for it](/guide/finding-things/#settings-in-the-results).
 | General | Mode | Test marks new orders and licences as test ones, so they stay apart from real ones. Live is for real customers. |
 | General | New order origin | Where new orders start: WooCommerce, AccessBay's own checkout, or both while you switch over. |
 | General | Archived products | Keep updates: customers with a valid licence keep downloads and updates after you archive a product, until their licence expires. Stop updates: archiving ends downloads and updates for everyone. Archiving always ends new sales. |
-| General | Event retention | How many days events are kept before they are deleted (1 to 3650). |
-| General | Queue warning | Minutes a queued job may wait before the background-jobs check warns (1 to 59). See [Health checks](/guide/health-checks/). |
-| General | Customer portal page | The ID of the page that shows the customer portal. 0 means none. |
-| General | Support email | The address customers see on the thank-you page and in the portal when they need help. Empty shows none. |
-| Email settings | Email record retention | Days to keep AccessBay emails, their attempts, provider events and the site mail log. 0 keeps everything (0 to 3650). |
+| General | Event retention | How many days AccessBay keeps finished background events before deleting them (1 to 3650). Licences, orders and their history are not affected. |
+| General | Delay warning | Minutes a background task may wait to run before the background-tasks check warns (1 to 59). See [Health checks](/guide/health-checks/). |
+| General | Customer portal page | The page where customers see their licences and downloads. You choose it from a list of your pages. Choose None to turn the portal page off. |
+| General | Support email | The address customers see on the thank-you page and in the customer portal when they need help. Empty shows none. |
+| Email settings | Email history | Days to keep a record of each email AccessBay sends, with its delivery results and the site email log. 0 keeps everything (0 to 3650). |
 | Email settings | Email retry period | Days a failed email keeps being retried before it is given up (1 to 5). |
-| Email settings | Staging email allowlist | On a staging site, email goes only to these addresses and to site administrators. |
-| Email settings | Send a daily test email | Once a day, send a short test email through each mail provider. Off by default. |
+| Email settings | Staging email addresses | On a staging site, email is sent only to these addresses and to administrators. |
+| Email settings | Send a daily test email | Once a day, send a short test email through each email provider. Off by default. |
 | Email settings | Daily test email recipient | Where the daily test email goes. Empty uses the site administrator address. |
-| Email settings | Mail problem alerts | Who is emailed when a mail provider stops working and again when it works, up to ten addresses. Empty uses the site administrator address. |
-| Network | Trusted proxies | Your own proxies, one IP address or CIDR range per line. Their forwarded client address is trusted. |
-| Network | Behind Cloudflare | Trust Cloudflare's forwarded client address. |
-| Logging | Request log retention | Days to keep request log rows (1 to 90). |
-| Logging | Request log size | The most rows the request log keeps, the oldest going first (1000 to 1,000,000). |
-| Licensing | Access deadline cap | The longest an access deadline may be set ahead, in days (1 to 365). |
+| Email settings | Email problem alerts | Who is emailed when an email provider stops working and again when it recovers, up to ten addresses. Empty uses the site administrator address. |
+| Network | Trusted proxies | Servers that pass visitors' requests on to your site, such as a load balancer. One IP address or range (CIDR) per line. AccessBay believes the visitor address they report. |
+| Network | Behind Cloudflare | Turn on if your site is served through Cloudflare, so AccessBay sees each visitor's real address. |
+| Logging | Request log retention | Days to keep the record of requests to your site (1 to 90). |
+| Logging | Request log size | The most requests the log keeps, the oldest removed first (1000 to 1,000,000). |
+| Licensing | Longest access period | The furthest ahead you can set the date a customer's access ends, in days (1 to 365). |
 | Licensing | Licence key prefix | The letters every new licence key starts with. |
-| Licensing | Staging activations | The most staging sites a licence may keep active at once. 0 turns the allowance off (0 to 1000). |
+| Licensing | Free staging sites | How many staging sites a licence can keep active without counting toward its site limit. 0 turns this off (0 to 1000). |
 | Plugin | Delete data when the plugin is deleted | See below. |
 | Plugin | AccessBay in the admin bar | See below. |
 
 The [email setup](/guide/email/) page explains the email settings in context, and
-[Health checks](/guide/health-checks/) explains Queue warning.
+[Health checks](/guide/health-checks/) explains Delay warning.
 
 ## The Plugin section
 
@@ -61,7 +61,7 @@ the AccessBay home.
 
 ## Delete data when the plugin is deleted
 
-When you delete AccessBay from the Plugins screen, it always stops its background jobs and removes its temporary data.
+When you delete AccessBay from the Plugins screen, it always stops its background tasks and removes its temporary data.
 Your products, licences, orders and customers stay, so you can install AccessBay again and carry on.
 
 Turn this setting on if you want deleting the plugin to remove everything instead: AccessBay's database tables, its

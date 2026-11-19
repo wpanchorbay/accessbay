@@ -36,6 +36,6 @@ live mode and outgoing connections switch off until it is back, and Site Health 
 
 ## Scheduled tasks
 
-AccessBay runs its background jobs and health checks on WP-Cron and on normal site traffic. If your site sets
+AccessBay runs its background tasks and health checks on WP-Cron and on normal site traffic. If your site sets
 `DISABLE_WP_CRON`, run `wp-cron.php` (or `wp accessbay health`) from a system cron every few minutes. See
 [Health checks](/guide/health-checks/).

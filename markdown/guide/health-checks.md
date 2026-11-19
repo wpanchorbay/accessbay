@@ -2,7 +2,7 @@
 title: "Health checks"
 description: "What AccessBay checks about its own server, how to read the Health screen, what each message means and how to fix it, and how to point an uptime monitor at it."
 ---
-AccessBay checks the things it depends on (its secret, the database, background jobs, email, the clock, file storage
+AccessBay checks the things it depends on (its secret, the database, background tasks, email, the clock, file storage
 and more) and switches off only the features a failing check affects, instead of failing silently or giving wrong
 answers.
 
@@ -64,36 +64,36 @@ is **Next due**.
 
 | Check | What it looks at | At worst |
 |---|---|---|
-| AccessBay secret and key ids | `ACCESSBAY_SECRET` is set and valid, and every stored record can be read | Critical |
-| AccessBay proxy, client IP and TLS | HTTPS, and how visitor addresses are read behind a proxy or CDN | Warning |
-| AccessBay background jobs | Scheduled jobs and queued emails run on time | Critical |
-| AccessBay rate limiter storage | The rate limiter can count requests | Critical |
-| AccessBay database schema, engine and topology | Tables complete and InnoDB, and every query reaching the same writable server | Critical |
+| AccessBay secret key | `ACCESSBAY_SECRET` is set and valid, and every stored record can be read | Critical |
+| AccessBay proxy and HTTPS | HTTPS, and how visitor addresses are read behind a proxy or CDN | Warning |
+| AccessBay background tasks | Scheduled tasks and waiting emails run on time | Critical |
+| AccessBay request limits | The request limits can count requests | Critical |
+| AccessBay database setup | Tables complete and InnoDB, and every query reaching the same writable server | Critical |
 | AccessBay customer portal page | A published page with the portal block is chosen under Settings > General | Warning |
 | AccessBay email delivery | Providers working, recent failures, credits, webhooks and the daily test email | Warning |
-| AccessBay and the object cache | How AccessBay works with a persistent object cache | Notice |
+| Object cache | How AccessBay works with a persistent object cache | Notice |
 | AccessBay health checks are running | The other checks have run recently | Critical |
 | AccessBay server clocks | PHP's clock and time zone against the database's clock | Warning |
 | AccessBay PHP requirements | The PHP version and extensions from [Requirements](/guide/requirements/) | Critical |
-| AccessBay and caches in front of the site | A page cache or CDN that keeps answers it was told not to keep | Warning |
+| Caches in front of your site | A page cache or CDN that keeps answers it was told not to keep | Warning |
 | AccessBay product entitlements | Every software product grants an entitlement | Critical |
-| AccessBay release signing | Signatures verify against the published key list | Critical |
+| AccessBay release signing (proof that a release file is genuine) | Signatures verify against the published key list | Critical |
 | AccessBay file storage | Release files can be written, found and removed | Critical |
-| AccessBay file storage is not web-reachable | Nobody can download stored files without a licence | Critical |
+| AccessBay file storage is private | Nobody can download stored files without a licence | Critical |
 
 A critical result switches off only what depends on it. For example, without the secret, live licences can't be
-issued, and while the rate limiter can't count, the routes it protects answer `503`. Everything switches back on by
+issued, and while the request limits can't be counted, the routes it protects answer `503`. Everything switches back on by
 itself once the check passes again: a critical check is re-run every 10 minutes.
 
 ## What each message means
 
-### Secret and key ids
+### Secret key
 
 Checks that AccessBay has a secret and that every record it stored can be opened with it. See
 [The secret key](/guide/secret-key/) for how the secret works.
 
-- **"ACCESSBAY_SECRET is malformed".** The secret AccessBay was given is not in the format it expects. Live issuance and
-  live credential saves are refused. The steps offer a `define( 'ACCESSBAY_SECRET', ... )` line to correct it in
+- **"The secret key is not in the right format".** The secret key AccessBay was given (`ACCESSBAY_SECRET`) is not in the expected format. Live mode and
+  saving live credentials are blocked. The steps offer a `define( 'ACCESSBAY_SECRET', ... )` line to correct it in
   `wp-config.php`, or restoring the key file.
 - **"AccessBay is creating its test-mode key".** Reload the screen. If it stays, run `wp accessbay keys init`.
 - **"The secret key file cannot be used".** The web server user can't read the file, or it is unusable. Give the web
@@ -121,47 +121,46 @@ Checks that AccessBay has a secret and that every record it stored can be opened
 - **Good: "AccessBay has its own secret".** It names where the secret comes from and reminds you to keep a copy of the
   recovery key (`wp accessbay keys recovery`).
 
-### Proxy, client IP and TLS
+### Proxy and HTTPS
 
-- **Good: "Proxy and TLS settings look right".**
-- **Warning: "Proxy or TLS settings need attention".** It lists what it found. One finding is that the site address is
+- **Good: "Proxy and HTTPS settings look right".**
+- **Warning: "Proxy or HTTPS settings need attention".** It lists what it found. One finding is that the site address is
   `https` but PHP does not see the request as HTTPS, which means the server or proxy is not passing HTTPS through to
-  WordPress. Others come from the request log: a CDN or proxy you did not trust, a trusted proxy that is never used, or
-  forwarding headers from an untrusted source. It adds that rate limits currently count per proxy. Open WordPress Site
+  WordPress. It adds that request limits currently count per proxy. Open WordPress Site
   Health, and run `wp accessbay proxies show` to list the proxies AccessBay trusts. The **Trusted proxies** and **Behind
   Cloudflare** settings are under Settings > Network.
-- **Notice: "Proxy diagnostics are not available yet"** (or "TLS looks right; proxy diagnostics are not available
-  yet"). The request-log diagnostics are not available yet. Nothing is wrong. The step shows the trusted proxies.
+- **Notice: "Proxy checks are not ready yet"** (or "HTTPS looks right; proxy checks are not ready
+  yet"). AccessBay doesn't check yet for proxies or CDNs it doesn't trust. Nothing is wrong. The step shows the trusted proxies.
 
-### Background jobs
+### Background tasks
 
-- **Good: "AccessBay jobs are running on time".**
-- **"AccessBay jobs are N minutes behind".** A warning once the delay passes the **Queue warning** setting (10 minutes by
-  default), and critical at 60. Run `wp accessbay jobs run` to clear the backlog. For a lasting fix run WP-Cron from a
-  system cron, with a line like
+- **Good: "AccessBay background tasks are running on time".**
+- **"AccessBay background tasks are N minutes behind".** A warning once the delay passes the **Delay warning** setting (10 minutes by
+  default), and critical at 60. Run `wp accessbay jobs run` to clear the backlog. For a lasting fix, ask your host to run WP-Cron from a
+  server cron job, with a line like
   `* * * * * cd /path/to/wordpress && wp cron event run --due-now >/dev/null 2>&1`.
-- **"N background items gave up after their retries".** Open AccessBay to see them. `wp accessbay jobs list` lists them.
+- **"N background tasks failed and were set aside".** Open AccessBay to see them. `wp accessbay jobs list` lists them.
 
-### Rate limiter storage
+### Request limits
 
-- **Good: "The rate limiter writes durably".**
-- **"The rate limiter cannot write".** Limited requests answer `503`. Open Site Health, and run `wp db check`.
-- **"The rate limiter does not count".** A database setting (the `CLIENT_FOUND_ROWS` flag) or a `db.php` drop-in stops it
+- **Good: "Request limits are saved correctly".**
+- **"Request limits can't be saved".** Customers and sites that contact AccessBay get an "unavailable" error. Open Site Health, and run `wp db check`.
+- **"Request limits are not counting".** A database setting (the `CLIENT_FOUND_ROWS` flag) or a `db.php` drop-in stops it
   counting. Look at `ls -l wp-content/db.php`, then run `wp accessbay health`.
-- **"Rate limiter visibility is not checked".** Add `define( 'ACCESSBAY_DB_SECOND_SESSION', true );` to
+- **"Extra request-limit check is off".** Add `define( 'ACCESSBAY_DB_SECOND_SESSION', true );` to
   `wp-config.php` to let AccessBay prove that a second database connection sees its writes.
-- **"Rate limiter visibility is unverified".** The database refused a second connection. Ask your host about the
+- **"Extra request-limit check could not finish".** The database refused a second connection. Ask your host about the
   per-user connection limit.
-- **Critical: "Another database session does not see the rate limiter's writes".** The database is not durable or is
-  split between servers, so limits could be bypassed. Unauthenticated AccessBay routes answer `503` until this passes.
+- **Critical: "The database may be split across servers".** Your database may be spread across several servers that are out of step,
+  so request limits could be bypassed. Public AccessBay requests stay unavailable until this passes.
   Point the site at a single database server for writes, or ask your host to, then run `wp accessbay health`.
 
-### Database schema, engine and topology
+### Database setup
 
-- **Good: "The database schema and topology are sound".**
-- **Critical: "The database cannot guarantee AccessBay's locks".** It lists what is wrong: a replica-routing `db.php`,
+- **Good: "The database setup is correct".**
+- **Critical: "The database setup can't protect AccessBay's data".** It lists what is wrong: a replica-routing `db.php`,
   tables that are missing or not InnoDB, missing unique keys, or a migration that did not finish. Issuing licences,
-  activation, fulfilment and token redemption answer `503` until it is fixed. Validating and deactivating keep working.
+  activating sites and opening sign-in links are paused until it is fixed. Checking and deactivating licences still work.
   Open the plugins list to look for a database plugin, run
   `wp db query "SHOW TABLE STATUS LIKE '%accessbay%'"`, then `wp accessbay health`.
 
@@ -183,12 +182,12 @@ Checks that AccessBay has a secret and that every record it stored can be opened
   email. It adds that licence keys and downloads stay on screen after purchase, so customers are not blocked. The step
   **Open email providers** takes you to the fix. See [Email setup](/guide/email/).
 - **Notice: "The daily email check is on hold".** This site is not a production site, so the daily test email is held.
-  Add the recipient to the staging email allowlist to try it.
+  Add the recipient to the staging email addresses to try it.
 - **Notice: "No email has failed recently".** The daily test email is off, so the check judges from real sends only.
 
 ### Object cache
 
-A notice only: "A persistent object cache is in use" or "No persistent object cache is in use". AccessBay works the same
+A notice only: "An object cache is active" or "No object cache is active". AccessBay works the same
 either way.
 
 ### Health checks are running
@@ -215,18 +214,18 @@ Run `wp accessbay health` once, and set up a system cron as described under "Whe
   outbound requests are refused until it is fixed.
 - **Warning: "The PHP zip extension is missing".** Release uploads are refused. A warning "Some query filters do not apply
   to AccessBay" means something is changing the database queries.
-- **Notice: "AccessBay uses WordPress's sodium_compat".** The PHP sodium extension is not loaded, so cryptography runs
-  in PHP code: correct, but slower. You can ask your host to enable the extension. Nothing needs to be done otherwise.
+- **Notice: "AccessBay uses WordPress's built-in encryption code".** Your server does not have the PHP "sodium" extension, so encryption runs
+  in slower PHP code: correct, but slower. You can ask your host to enable the extension. Nothing needs to be done otherwise.
 
 Open Site Health's debug information, and run `php -m` to list the extensions.
 
-### Caches in front of the site
+### Caches in front of your site
 
 - **Good: "No cache in front of the site ignores AccessBay's headers".**
-- **Warning: "A cache in front of the site ignores AccessBay's no-store headers".** Exclude `/wp-json/accessbay/*` from
+- **Warning: "A cache is storing pages AccessBay asked it not to store".** Exclude `/wp-json/accessbay/*` from
   the cache, and make uptime monitors `POST` the health ping. Open the plugins list to look for a caching plugin, then
   run `wp accessbay health`.
-- **Notice: "Edge cache check unverified".** The site's name points at a private address or the test request failed, so
+- **Notice: "Cache check can't reach your site" or "Cache check unfinished".** The site's domain points at a private address or the test request failed, so
   AccessBay could not tell.
 
 ### Product entitlements
@@ -240,11 +239,11 @@ Open Site Health's debug information, and run `php -m` to list the extensions.
 ### Release signing
 
 - **Good: "AccessBay signatures verify".**
-- **Warning: "AccessBay has no published signing key list".** Run `wp accessbay keys show`, then
+- **Warning: "AccessBay hasn't published its list of signing keys".** Run `wp accessbay keys show`, then
   `wp accessbay keys publish`.
-- **Critical: "AccessBay signatures do not verify".** Compare the signing key with the published list, and publish the
+- **Critical: "Release signatures don't match the published keys".** Compare the signing key with the published list, and publish the
   list again with `wp accessbay keys publish`. Publishing is refused until it verifies.
-- **Warning: "AccessBay can't sign yet".** Neither `ACCESSBAY_SECRET` nor the secret key file is available. Run
+- **Warning: "AccessBay can't sign releases yet".** Neither `ACCESSBAY_SECRET` nor the secret key file is available. Run
   `wp accessbay keys init`, or define your own secret.
 
 ### File storage
@@ -254,15 +253,15 @@ Open Site Health's debug information, and run `php -m` to list the extensions.
   web server user may write to it. `ls -ld ../accessbay-storage accessbay-storage` shows who owns it. Then run
   `wp accessbay health`.
 
-### File storage is not web-reachable
+### File storage is private
 
-- **Good: "AccessBay file storage is not web-reachable".**
+- **Good: "AccessBay file storage is private".**
 - **Critical: "AccessBay file storage can't be used".** The folder can't be created, or it is inside the plugins folder.
-- **Critical: "AccessBay file storage is web-reachable".** A test file was served over HTTP, so paid files could be
+- **Critical: "AccessBay file storage is open to the public".** A test file could be opened from the web, so paid files could be
   downloaded without a licence. Downloads stay off. Add a line like
   `define( 'ACCESSBAY_STORAGE_DIR', '/path/outside/the/web/root/accessbay-files' );` to `wp-config.php` with a folder your
   web server can write to but does not serve.
-- **Warning: "File storage exposure unverified".** AccessBay could not run the test. If you know your web server does not
+- **Warning: "File storage privacy not confirmed".** AccessBay could not run the test. If you know your web server does not
   serve the folder, tick "I have checked that this folder cannot be opened from the web" on the card and select
   **Confirm folder is private**. Or move the folder as above.
 
@@ -273,7 +272,7 @@ that is due, so visitors don't notice. On a quiet site, or one that sets `DISABL
 `wp accessbay health` from a system cron every few minutes. Otherwise results grow old: the "health checks are
 running" check warns, and turns critical (making the ping answer `503`) when a result is more than three days old.
 
-The background-jobs and checks-running checks also email the site's admin address, at most once a day each, because
+The background-tasks and checks-running checks also email the site's admin address, at most once a day each, because
 the queue that would normally send an alert is the thing that failed.
 
 ## Health ping for an uptime monitor
@@ -290,15 +289,15 @@ It answers `200` with `{"status":"ok","age":120}` while nothing is critical, and
 in front of the site may answer a `GET` from its copy.
 
 The ping is limited to 60 requests a minute per client and 6000 a minute for the whole site. A `429`, or a `503` with
-the error code `accessbay_temporarily_unavailable`, means the site is being flooded or its rate limiter is down, not
+the error code `accessbay_temporarily_unavailable`, means the site is being flooded or its request limits are down, not
 that a check failed. Alert on it separately from a `503` that says `"status":"critical"`.
 
 ## Settings
 
 Two settings change how the checks behave. Both are on the Settings screen ([Plugin settings](/guide/plugin-settings/)).
 
-- **Queue warning** (Settings > General): how many minutes a due job or queued email may wait before the
-  background-jobs check warns (1 to 59, default 10). It turns critical after 60 minutes.
+- **Delay warning** (Settings > General): how many minutes a due background task or waiting email may wait before the
+  background-tasks check warns (1 to 59, default 10). It turns critical after 60 minutes.
 - **Send a daily test email** (Settings > Email settings): off by default. When on, a daily test email goes to **Daily
   test email recipient**, or to the site administrator's email when that is empty ([Email setup](/guide/email/)). An
   address alone does not turn it on.

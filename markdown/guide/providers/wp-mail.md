@@ -37,7 +37,7 @@ delivery events, add an API provider ([Twilio SendGrid](/guide/providers/sendgri
 - **AccessBay says "Sent" but the email never arrives.** The plugin can report success while its service rejects the
   message. Check the plugin's own email log, and AccessBay's Email log.
 - **Emails go to spam.** The sender or domain isn't authenticated at the plugin's service.
-- **"Add a second email provider" notice.** With only `wp_mail`, nothing takes over if it fails. Add another provider.
+- **"Add a backup email provider" notice.** With only `wp_mail`, nothing takes over if it fails. Add another provider.
 
 ## Vendor documentation
 

@@ -1,6 +1,6 @@
 ---
 title: "AccessBay: sell software from your own WordPress site"
-description: "Sell plugins, themes and software from your own WordPress site. AccessBay issues licences, delivers updates to paying customers only, and keeps the customer relationship yours."
+description: "Sell plugins and software from your own WordPress site. AccessBay issues licences, delivers updates to paying customers only, and keeps the customer relationship yours."
 ---
 import Card from '../../components/starlight/Card.astro';
 import { LinkButton } from '@astrojs/starlight/components';
@@ -30,7 +30,7 @@ You sell from your own site, so there is no marketplace in the middle. You keep 
 ## Built for people who sell software and digital products
 
 <div class="card-grid audience-grid">
-	<Card icon="code" variant="audience" title="Plugin and theme developers">
+	<Card icon="code" variant="audience" title="Plugin developers">
 		Every buyer gets a licence key and automatic updates. You ship your plugin and skip building a licensing system.
 	</Card>
 	<Card icon="briefcase" variant="audience" title="Agencies and freelancers">
@@ -40,7 +40,7 @@ You sell from your own site, so there is no marketplace in the middle. You keep 
 		Add licences and protected updates to the store you already run. Keep your products, prices and checkout.
 	</Card>
 	<Card icon="package" variant="audience" title="Software vendors">
-		Build licence checks and updates into your own plugin or theme, so buyers never leave it. The SDK is in beta.
+		Build licence checks and updates into your own plugin, so buyers never leave it. The SDK is in beta.
 	</Card>
 	<Card icon="terminal" variant="audience" title="Teams with their own tools">
 		Hook AccessBay into the tools you already use. Each connection can do only what you allow.
@@ -77,7 +77,7 @@ You sell from your own site, so there is no marketplace in the middle. You keep 
 
 <div class="steps">
 
-1. <strong>Add your product.</strong> Create the plugin, theme or software you sell. Set its prices and add each release.
+1. <strong>Add your product.</strong> Create the plugin or software you sell. Set its prices and add each release.
 2. <strong>Sell it.</strong> Your customer pays through WooCommerce. Their licence key is created and sent straight away.
 3. <strong>Deliver and protect.</strong> Their site activates the key and gets updates. They see their licences, sites and downloads in a portal, without emailing you.
 
@@ -85,7 +85,7 @@ You sell from your own site, so there is no marketplace in the middle. You keep 
 
 ## What you can do today
 
-Sell a plugin or theme with a yearly licence, limit and manage the sites each key covers, keep updates for paying buyers
+Sell a plugin with a yearly licence, limit and manage the sites each key covers, keep updates for paying buyers
 only, and keep selling when an email provider fails. The features and use cases page lists everything that works in the
 current release.
 
@@ -149,7 +149,7 @@ The licence is taken back. When a WooCommerce order is refunded or disputed, Acc
 <details>
 <summary>Can I put licensing inside my own plugin?</summary>
 
-Yes. The SDK, currently in beta, adds licence checks, a licence screen and updates to your plugin or theme, so buyers never leave it.
+Yes. The SDK, currently in beta, adds licence checks, a licence screen and updates to your plugin, so buyers never leave it.
 </details>
 
 <details>

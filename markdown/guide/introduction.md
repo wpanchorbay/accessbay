@@ -2,12 +2,12 @@
 title: "Introduction"
 description: "What AccessBay is, who it is for, what it does today, and a tour of its screens."
 ---
-AccessBay is a WordPress plugin for selling plugins, themes, software and other digital goods from your own site. It
+AccessBay is a WordPress plugin for selling plugins and software from your own site. It
 is built by WPAnchorBay and released under the GPL (version 3 or later).
 
 ## What AccessBay does
 
-- **Licensing:** licence keys, activations and seats for the software you sell.
+- **Licensing:** licence keys, sites and site limits for the software you sell.
 - **Update delivery:** your customers' sites receive updates for the software they bought.
 - **Protected downloads:** digital goods that only paying customers can download.
 
@@ -26,9 +26,9 @@ From top to bottom, the sidebar has:
 - The AccessBay logo. A "Test mode" tag sits next to it while the plugin is in test mode.
 - A **Search** box. Select it, or press `/`, to search licences, customers, orders, products and settings
   ([Search and filters](/guide/finding-things/)).
-- The screens, with the Dashboard first and then four groups: **Sales** (Products, Orders, Customers, Woo mapping),
-  **Licensing** (Licences, Activations, API keys), **Email** (Email providers, Email settings, Email log) and
-  **System** (Health, API test console, Settings). Add-ons, such as AccessBay Pro, can add items of their own, under
+- The screens, with the Dashboard first and then four groups: **Sales** (Products, Orders, Customers, WooCommerce products),
+  **Licensing** (Licences, Sites, API keys), **Email** (Email providers, Email settings, Email log) and
+  **System** (Health, API test tool, Settings). Add-ons, such as AccessBay Pro, can add items of their own, under
   **Add-ons** if they name no group.
 - A footer with a link to the documentation (**Docs**) and the theme menu, where you choose a light or dark look.
 
@@ -46,12 +46,12 @@ in view when you scroll, just under the WordPress admin bar.
 | [Orders](/guide/orders/) | See the orders that created licences. |
 | Customers | See who bought from you, with their email, company, country and join date. |
 | [Licences](/guide/licences/) | Find a licence and act on it. |
-| [Activations](/guide/activations/) | See which sites use a licence and deactivate one. |
-| API test console | Try the licence calls against test licences. It works in test mode only. |
-| Woo mapping | Link each WooCommerce product to an AccessBay product. |
+| [Sites](/guide/activations/) | See which sites use a licence and deactivate one. |
+| API test tool | Try the licence calls against test licences. It works in test mode only. |
+| WooCommerce products | Connect each WooCommerce product to an AccessBay price. |
 | [Email log](/guide/email/#the-email-log) | See the email AccessBay and your site send. |
 | [Settings](/guide/plugin-settings/) | Change how AccessBay behaves, and add email providers ([Email setup](/guide/email/)). |
-| [Health](/guide/health-checks/) | See what AccessBay verified about your site, and fix what it found. |
+| [Health](/guide/health-checks/) | See what AccessBay checks on your site, and fix what it found. |
 
 The list screens share one layout, with a search box, filters and saved views. [Search and filters](/guide/finding-things/)
 explains it once.

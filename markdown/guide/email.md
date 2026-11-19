@@ -19,8 +19,8 @@ accepted an email. It can't say whether the email arrived.
 
 ## Why add a second provider
 
-If `wp_mail` is your only provider and it fails, nothing else takes over. A second provider lets AccessBay send the
-email another way. The Email providers screen shows an "Add a second email provider" message while `wp_mail` is the
+If `wp_mail` is your only provider and it fails, nothing else takes over. A backup provider lets AccessBay send the
+email another way. The Email providers screen shows an "Add a backup email provider" message while `wp_mail` is the
 only one, and the "AccessBay email delivery" check in Site Health warns about the same thing.
 
 A customer who buys a licence still sees the licence key and download links on screen after the purchase, so a
@@ -35,8 +35,8 @@ failing provider doesn't leave them stuck.
    WordPress's own mail function with no account needed. If another SMTP plugin, such as WP Mail SMTP, FluentSMTP or
    Post SMTP, should send your site's mail, choose this one. The others are named for how AccessBay reaches them, for
    example **Twilio SendGrid (API)**, **Mailgun (API)** and **SMTP2GO (API)**.
-4. Fill in the form. It has groups: **Sending identity** (**Name**, **From address**, **From name**; the last two are
-   optional), **Connection**, **Credentials** and, for providers that report delivery, **Webhook**. **Back** returns
+4. Fill in the form. It has groups: **Sender** (**Name**, **From address**, **From name**; the last two are
+   optional), **Connection**, **Login details** and, for providers that report delivery, **Webhook**. **Back** returns
    to the list of services.
 5. Select **Save and test**. AccessBay saves the provider and runs a connection test. If the test fails, the dialog
    stays open and shows the reason, so you can fix the fields and try again. **Save** stores the provider without a
@@ -73,7 +73,7 @@ There are two tests. Both are buttons in the **Actions** column of the Email pro
 - **Send test email** (the send button in the row) opens a dialog titled "Send a test email via" the provider's name.
   The **Send to** field starts with your own address, and you can use any address. It sends one short test email
   through that provider only. If it fails,
-  no other provider takes over. AccessBay refuses an address on the Suppressions list. Each admin can send 10 an
+  no other provider takes over. AccessBay refuses an address on the Blocked addresses list. Each admin can send 10 an
   hour, and the whole site has a cap per hour as well. The email shows in the Email log as a test.
 
 If a test fails because of the address, the rate limit or a refused message, the provider's health stays as it was.
@@ -107,7 +107,7 @@ is 3 days by default and can be 1 to 5. The first time every provider fails, Acc
 period is spent, the email is marked failed and an alert is recorded.
 
 **A bad address.** If a provider says the address itself can't receive mail, AccessBay doesn't try other providers.
-It marks the email failed and adds the address to the Suppressions list.
+It marks the email failed and adds the address to the Blocked addresses list.
 
 **When the outcome is unknown.** If a connection drops after the email was sent, AccessBay can't tell whether the
 provider took it. Brevo and Resend accept a repeat of the same email safely, so AccessBay asks the same provider
@@ -121,7 +121,7 @@ in the last 24 hours.
 
 ## Monitoring and alerts
 
-**What is checked.** Once an hour AccessBay checks every enabled provider. If a provider can check its credentials
+**What is checked.** Once an hour AccessBay checks every enabled provider. If a provider can check its login details
 without sending, AccessBay does that. `wp_mail` and the providers that can't (ZeptoMail and SMTP2GO) are judged from
 their real sends. The **Status** and **Last check** columns of the Email providers table show the result. The
 **Monitoring and alerts** card shows when the last check ran and when the next one runs.
@@ -132,7 +132,7 @@ email** in Settings > Email. AccessBay then sends a short test email through eac
 provider refuses it.
 
 **Who is told.** When a provider goes from working to failing, AccessBay shows a notice on its own screens and emails
-the addresses in **Mail problem alerts** in Settings > Email. Enter up to ten, separated by commas or new lines. If
+the addresses in **Email problem alerts** in Settings > Email. Enter up to ten, one per line or separated by commas. If
 it is empty, the email goes to the site administrator. It is sent through a provider that works, never the failing
 one, or through plain `wp_mail()` if none does. While the problem lasts, AccessBay sends one reminder every 24 hours
 at most. When the provider works again, it sends one more email. If every enabled provider fails, that counts as its
@@ -146,18 +146,20 @@ alerts under its send guard instead of emailing them.
 
 ## The email log
 
-Go to AccessBay > Email log. It has three tabs, **AccessBay email**, **All site email** and **Suppressions**.
+Go to AccessBay > Email log. It has three tabs, **AccessBay email**, **All site email** and **Blocked addresses**.
 
 - **AccessBay email** lists every email AccessBay sends, with its status. Open one to see its **Attempts** (each
-  provider tried, the result and how long it took) and its **Provider events** (delivered, bounced and so on). Use
-  **Retry** to put a failed or held email back in the queue, **Cancel email** to stop one that is waiting, and
+  provider tried, the result and how long it took) and its **Delivery reports** (delivered, bounced and so on). Use
+  **Retry** to send a failed or held email again, **Cancel email** to stop one that is waiting, and
   **Resend** to send a new copy. A resend is built again from current data, and the original stays in the log.
 - **All site email** lists every email your site sends with `wp_mail`, from any plugin, with its recipient, subject,
   time and result.
-- **Suppressions** lists addresses AccessBay won't send to: those that bounced or complained, and those added by
-  hand. **Lift suppression** removes one.
+- **Blocked addresses** lists addresses AccessBay won't send to: those that bounced or reported spam, and those added by
+  hand. **Unblock** removes one.
 
 The logs keep recipients, subjects, times and results. They don't keep the body of any email.
+
+**Held emails.** A held email has not been tried yet. The list shows the reason under its status, for example "Held: test mode or not a live site", and the email's page has a "Why this email is held" box with what to do. When AccessBay is in test mode, a notice at the top of the AccessBay email tab says "AccessBay is in test mode": emails to customers are held, and switching to live mode sends them.
 
 ### Filtering the logs
 
@@ -165,11 +167,11 @@ Each log has its own filters in one row above the table. Each filter button show
 Failed, Bounced". A filter that allows several values opens a menu of checkboxes that stays open while you tick, and a
 row matches when it has any ticked value. **Clear filters** appears when any filter is set and puts them all back.
 
-- **AccessBay email:** **Status** (Queued, Held, Accepted, Suppressed, Failed, Cancelled, Bounced), **Delivery**
-  (Deferred, Delivered, Bounced, Complained) and **Provider** (one provider, or all). The table shows the recipient,
+- **AccessBay email:** **Status** (Waiting to send, Held, Accepted, Blocked, Failed, Cancelled, Bounced), **Delivery**
+  (Delayed, Delivered, Bounced, Reported as spam) and **Email provider** (one provider, or all). The table shows the recipient,
   the template (with a "Possible duplicate" badge when it applies), the status, whether the provider reported
-  delivery, the provider and the number of attempts. Where a provider can't report delivery, the delivery column says
-  so, for example "Sent; delivery not reported by this provider".
+  delivery, the email provider, the number of attempts and a **Retry** button on a failed or held email. Where a provider can't report delivery, the delivery column says
+  so: "Sent. This provider doesn't report delivery."
 - **All site email:** a **Search recipients** box and a **Result** filter (Sent, Failed). The table shows the recipient,
   subject, time, result and any error.
 
@@ -178,13 +180,13 @@ save them as views, unlike the lists on other screens ([Search and filters](/gui
 
 ### Retention
 
-AccessBay keeps all of it by default. In Settings > Email, **Email record retention** is 0, which means keep
-everything. Enter a number of days to delete older AccessBay emails, their attempts, provider events and site-mail
+AccessBay keeps all of it by default. In Settings > Email, **Email history** is 0, which means keep
+everything. Enter a number of days to delete older AccessBay emails, their attempts, delivery reports and site-mail
 log entries. An email still waiting to be sent is never deleted.
 
 ### Privacy export and erase
 
 AccessBay adds a person's emails to the WordPress personal data exporter and eraser under Tools. The export covers
-the mail log entries, attempts, provider events, site-mail log entries and suppressions for the person's address.
+the mail log entries, attempts, delivery reports, site-mail log entries and blocked addresses for the person's address.
 The eraser deletes emails that were never sent and replaces the address in the rest with a placeholder. It keeps
-ids, status and timing. A suppressed address stays suppressed.
+ids, status and timing. A blocked address stays blocked.

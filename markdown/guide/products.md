@@ -24,7 +24,7 @@ Click **Product** to sort by name. You can hide the Type, Status and Prices colu
 - **Status:** Draft, Active, Archived. Tick more than one to see several at once.
 - **Type:** Software, Digital download, Bundle.
 
-The search box matches part of a product's name or slug.
+The search box matches part of a product's name or slug. On the form to add a product, the slug fills in from the name until you type your own.
 
 ## Statuses
 

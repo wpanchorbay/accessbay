@@ -23,6 +23,12 @@ First public release.
 - Yes/no settings are full-width rows, and the "AccessBay in the admin bar" link appears or disappears as soon as you save.
 - The email provider picker shows the services as cards with their logos and puts WordPress (`wp_mail`) first, for sites where another SMTP plugin should send. The SendGrid provider is named Twilio SendGrid (API). SMTP2GO accepts an optional bearer token for its webhook.
 - The REST list routes that back these screens take several values for one filter, as an array or a comma-separated list. Values in one filter are alternatives, and different filters combine.
+- Release advisories: a publisher can create, update and retire an advisory on a product, from the admin and with WP-CLI, with an audit trail. A blocked version is refused, and a version that needs acknowledgement is refused until the exact acknowledgement is sent. Portal downloads, redeem, latest and automatic updates follow the advisories.
+- Portal downloads of an exact version: each licence on Downloads has a Version select, and Download sends that version.
+- A sites-per-version panel on the product screen.
+- "View version x.y details" on a plugin that AccessBay hosts shows the plugin's readme.txt.
+- The customer portal page is chosen from a page picker, which shows page titles.
+- A held email says why it is held, and can be retried from the email log.
 
 ## SDK 0.1.0-beta.1
 

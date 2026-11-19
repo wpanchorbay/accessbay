@@ -49,7 +49,7 @@ Only people who may manage AccessBay's settings see settings results. Everyone e
 
 ## The filter row on list screens
 
-Products, Orders, Licences, Activations and Customers share one layout: a single row above the table, then the table,
+Products, Orders, Licences, Sites and Customers share one layout: a single row above the table, then the table,
 then the pager.
 
 - **Search box.** Searches that list only. AccessBay waits a moment after you stop typing. Press Escape to empty the
@@ -65,7 +65,7 @@ A filter can take more than one value. Its menu is a list of checkboxes that sta
 choose "Active" and "Draft" in one visit. A row matches a filter when it has any of the ticked values. Different
 filters combine: "Status: Active" and "Type: Software" shows only the rows that are both.
 
-On the screens where a column can be sorted (Products, Licences, Activations and Customers), click its header to sort by it. Click again to reverse the order.
+On the screens where a column can be sorted (Products, Licences, Sites and Customers), click its header to sort by it. Click again to reverse the order.
 
 The pager under the table shows "Page 2 of 7", the total number of rows, and how many rows fit on a page (10, 25, 50
 or 100). If nothing matches, the table says "No ... found. Try other filters or a different search." On a screen that

@@ -23,7 +23,7 @@ AccessBay runs on WooCommerce today and grows into a full store for software and
 ## Deliver
 
 <ul class="rm-list not-content">
-	<RoadmapItem name="Licensing" status="shipped">Keys, activations and seats for every sale.</RoadmapItem>
+	<RoadmapItem name="Licensing" status="shipped">Keys, sites and site limits for every sale.</RoadmapItem>
 	<RoadmapItem name="Updates" status="shipped">One-click updates in wp-admin, through download links that expire.</RoadmapItem>
 	<RoadmapItem name="Customer portal" status="shipped">Buyers see their licences, sites and downloads without asking you.</RoadmapItem>
 	<RoadmapItem name="Email delivery" status="shipped">Licence emails still arrive if one mail provider fails.</RoadmapItem>
