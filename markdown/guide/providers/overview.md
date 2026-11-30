@@ -55,8 +55,9 @@ your site, the secret in AccessBay does not match the one in the provider.
 
 Two buttons in the **Actions** column of the Email providers table help you check a setup:
 
-- **Test connection** checks the key or login. For most providers it sends no email. SMTP2GO and ZeptoMail can't
-  check a key without sending, so for them it sends one test email to your own admin address.
+- **Test connection** checks the key or login. For most providers it sends no email. WordPress mail (`wp_mail`),
+  SMTP2GO and ZeptoMail can't check a key without sending, so for them it sends one test email to your own admin
+  address.
 - **Send test email** sends one short email to an address you type, through that provider only. If it fails, no other
   provider takes over.
 

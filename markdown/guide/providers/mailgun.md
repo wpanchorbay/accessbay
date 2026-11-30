@@ -8,7 +8,7 @@ Mailgun is a Sinch company. AccessBay shows this provider as **Mailgun (API)**.
 
 1. In Mailgun, add your sending domain. A subdomain such as `mg.example.com` keeps your main domain's mail separate.
 2. Add the DNS records Mailgun shows for the domain: an SPF record (`v=spf1 include:mailgun.org ~all`), a DKIM TXT
-   record, a tracking CNAME pointing to `mailgun.org`, and MX records (`mxa.mailgun.org` and `mxb.mailgun.org`, priority
+   record, a CNAME pointing to `mailgun.org` (Mailgun uses it to track clicks and opens), and MX records (`mxa.mailgun.org` and `mxb.mailgun.org`, priority
    10).
 3. Wait until Mailgun marks the domain as verified. This can take up to 48 hours. An unverified domain has a limit of
    300 emails a day.

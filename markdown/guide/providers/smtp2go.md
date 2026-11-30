@@ -8,8 +8,8 @@ instead, use the [SMTP](/guide/providers/smtp/) provider.
 ## Before you start
 
 In SMTP2GO, verify a sender address or a whole sending domain. The **From address** in AccessBay must be a verified
-sender. SMTP2GO shows the DNS records for a domain in its dashboard. See SMTP2GO's documentation for the free plan's
-limits.
+sender. SMTP2GO shows the DNS records for a domain in its dashboard. See SMTP2GO's pricing page for the free plan's
+email limits. The free plan may allow only one webhook, so check your plan before you rely on delivery events.
 
 ## Get the key
 
@@ -42,9 +42,12 @@ URL. AccessBay accepts either the user name and password pair or the bearer toke
 sends. The webhook URL is public, so make the password or token long and random.
 
 1. In AccessBay, copy the **Webhook URL** from the **Webhooks** card.
-2. Choose a user name and a password. Enter them in **Webhook username** and **Webhook password** and save.
+2. Choose a user name and a password and enter them in **Webhook username** and **Webhook password**, or enter a
+   long random value in **Webhook bearer token** instead. Save.
 3. In SMTP2GO, go to Settings > Webhooks > **Manage Webhooks** > **Add Webhook**.
-4. Enter the URL with the pair in front of the host: `https://user:password@your-site.example/...`.
+4. Enter the URL with the pair in front of the host: `https://user:password@your-site.example/...`. If you use the
+   bearer token instead, leave the user name and password out of the URL and, if your SMTP2GO form offers an
+   Authorization header, enter `Bearer <token>` there with the same value as **Webhook bearer token**.
 5. Choose the users (API keys) it applies to, set the output to **JSON**, and tick the email events.
 6. Fill in the **Email headers** option so the message id comes back with each event. Without it, AccessBay can't
    match an event to its email.

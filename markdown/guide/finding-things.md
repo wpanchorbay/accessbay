@@ -37,7 +37,7 @@ another customer don't show up.
 ### Settings in the results
 
 Search also finds settings, so "retention" takes you to the retention fields without you knowing which section holds
-them. It covers every settings section and each field in it, the API keys screen, the Email providers screen, the
+them. It covers every settings section and each field in it, the Email providers screen, the
 Danger zone and the dashboard panels. It matches the label and the help text of a field. It never looks at the value
 you saved.
 
@@ -106,5 +106,7 @@ Because of this:
 - The browser's Back and Forward buttons step through the lists you looked at.
 - You can copy the address and send it to a colleague. It opens in wp-admin, so they need to be logged in with access
   to AccessBay.
+
+The [Activity](/guide/activity/) screen works the same way: its tab and filters are in the address.
 
 The search dialog is the exception. Whatever you type there never enters the address.

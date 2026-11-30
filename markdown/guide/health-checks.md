@@ -26,8 +26,8 @@ The screen has one card called **Checks**, headed "What AccessBay verifies about
 
 The first card, **Overall**, has a status label and a summary.
 
-- When every check passes, it says "All 16 checks pass. Last ran" and the time. The number is how many checks there are.
-- Otherwise it counts what needs attention, for example "2 warnings, 1 notice out of 16 checks need attention:", and lists
+- When every check passes, it says "All 19 checks pass. Last ran" and the time. The number is how many checks there are.
+- Otherwise it counts what needs attention, for example "2 warnings, 1 notice out of 19 checks need attention:", and lists
   each one with its status, its name and its summary. Select a name to jump to its card.
 
 ### Statuses
@@ -75,8 +75,11 @@ is **Next due**.
 | AccessBay health checks are running | The other checks have run recently | Critical |
 | AccessBay server clocks | PHP's clock and time zone against the database's clock | Warning |
 | AccessBay PHP requirements | The PHP version and extensions from [Requirements](/guide/requirements/) | Critical |
-| Caches in front of your site | A page cache or CDN that keeps answers it was told not to keep | Warning |
+| WooCommerce version | WooCommerce is at the minimum in [Requirements](/guide/requirements/#woocommerce) or newer | Critical |
+| Caches in front of your site | A page cache or CDN that keeps answers it was told not to keep, or one that damages your update information | Warning |
 | AccessBay product entitlements | Every software product grants an entitlement | Critical |
+| Paid orders for products that are not connected | Recent paid WooCommerce orders for products with no AccessBay price | Warning |
+| WooCommerce products managed from AccessBay | Each WooCommerce product AccessBay manages still matches AccessBay | Critical |
 | AccessBay release signing (proof that a release file is genuine) | Signatures verify against the published key list | Critical |
 | AccessBay file storage | Release files can be written, found and removed | Critical |
 | AccessBay file storage is private | Nobody can download stored files without a licence | Critical |
@@ -219,9 +222,29 @@ Run `wp accessbay health` once, and set up a system cron as described under "Whe
 
 Open Site Health's debug information, and run `php -m` to list the extensions.
 
+### WooCommerce version
+
+- **Good: "WooCommerce is new enough for AccessBay".** Or "WooCommerce is not active", which this row does not treat as a fault.
+- **Critical: "AccessBay needs WooCommerce 10.5.0 or newer; this site has X".** AccessBay's WooCommerce connector is off,
+  so paid orders do not become licences, and an admin notice says the same. Update WooCommerce; the row clears on the
+  next daily run (or run `wp accessbay health`).
+- **Warning: "A WooCommerce feature is switched off".** Some AccessBay features need a newer WooCommerce than the minimum.
+  When your WooCommerce is older than a feature needs, the row names the feature and says "Needs WooCommerce X; this site
+  has Y". The feature stays off, and the screen where it would appear says the same, until WooCommerce is updated. No
+  feature needs more than the minimum in 1.0, so you will not see this warning yet.
+
 ### Caches in front of your site
 
-- **Good: "No cache in front of the site ignores AccessBay's headers".**
+The check loads a test page twice. Once you have published a release, it also loads that release's update file up to
+four times, as a customer's site does, with and without compression.
+
+- **Good: "No cache in front of the site ignores AccessBay's headers".** When the update file was tested too, the card
+  says it came back unchanged.
+- **Warning: "Your update information is arriving damaged".** The update file came back different from what AccessBay
+  published, so customers' sites may not see updates. A page optimiser or cache is a common cause (ngx_pagespeed, for
+  example). Exclude every address that contains `/meta/` from it, clear its cache, then run `wp accessbay health`. See
+  [Server caches and optimisers](/guide/requirements/#server-caches-and-optimisers). If nothing caches the address,
+  check that no static file or other application answers it.
 - **Warning: "A cache is storing pages AccessBay asked it not to store".** Exclude `/wp-json/accessbay/*` from
   the cache, and make uptime monitors `POST` the health ping. Open the plugins list to look for a caching plugin, then
   run `wp accessbay health`.
@@ -235,6 +258,29 @@ Open Site Health's debug information, and run `php -m` to list the extensions.
   Licences sold for them can't be activated on a site. Products created in AccessBay get an entitlement
   automatically, so these were written another way. Archive each one and create it again under a new slug. The step
   **Open products** takes you there.
+
+### Paid orders for products that are not connected
+
+Looks at paid WooCommerce orders from the last 30 days. It runs every hour.
+
+- **Good: "Every recent paid WooCommerce order is connected to AccessBay".**
+- **Warning: "Paid WooCommerce orders include products that are not connected to AccessBay".** Customers paid for a
+  product or variation that has no AccessBay price. A product with no connection got no licence key. A variation with
+  no connection of its own got the price and licence terms of its parent product. Connect each one, then fix the
+  orders that were already paid. The AccessBay alerts list them. The step **Open WooCommerce products** takes you to
+  the products list.
+
+### WooCommerce products managed from AccessBay
+
+Checks the WooCommerce products that AccessBay creates and keeps up to date. It runs every 15 minutes. See
+[Manage WooCommerce products from AccessBay](/guide/woocommerce/).
+
+- **Good: "Every managed WooCommerce product matches AccessBay".**
+- **Critical: "Some managed WooCommerce products are gone from WooCommerce".** Open each product in AccessBay and
+  choose **Recreate in WooCommerce**.
+- **Warning: "Some managed WooCommerce products are not in sync with AccessBay".** A product did not sync, or someone
+  changed it outside AccessBay. AccessBay tries again every 15 minutes. Open the product in AccessBay to see the
+  error and sync it again.
 
 ### Release signing
 
@@ -275,6 +321,74 @@ running" check warns, and turns critical (making the ping answer `503`) when a r
 The background-tasks and checks-running checks also email the site's admin address, at most once a day each, because
 the queue that would normally send an alert is the thing that failed.
 
+Once one of these two checks has sent an alert email, its row on the Health screen adds a line under it:
+
+- **"Alert email sent {time}. This check sends at most one a day, so the next one waits until {time}."** The first time
+  is when the last email went out. The second is the earliest the check may send another.
+- **"Alert email last sent {time}. The next one goes out if this check gets worse again."** The day has passed, so
+  nothing holds the next email back.
+
+A check that has never sent an alert email shows no line. The REST response of `GET /wp-json/accessbay/v1/health` carries
+the same two times on each check as `last_alert_at` and `next_alert_at` (`null` when there is none).
+
+## Critical alerts
+
+Some problems mean a paying buyer may be left without a licence key. AccessBay keeps these as **critical alerts**. Every
+other alert is a notice and never fails the health ping or sends email.
+
+A critical alert is one of these:
+
+- A paid WooCommerce order has no AccessBay fulfilment after two hours, or its key email was not sent (see below).
+- A fulfilment is still waiting after its retries, or it failed.
+- A partial refund left the buyer's access live, or a paid line has no price mapped to a product.
+- A buyer's email failed, was refused (the address is blocked or bounced), is held because its recipient is not on the
+  staging email addresses of a site that is not production, or has waited in the queue for more than 30 minutes. An
+  email held because the site is in test mode raises its alert at most once a day.
+
+An alert is **open** for 24 hours after it was last raised, or until you clear it. It names its order numbers (never a
+customer's name or email), how many times it happened, and when it first and last happened. Clear one once you have dealt
+with it: it then stops counting for the health ping and for the emails below at once, and opens again if the problem
+happens again.
+
+### Where you see open alerts
+
+- **On the Health screen.** An **Open alerts** card above the checks lists each open alert in words (for example "Making
+  the licence key for a paid order failed"), how many times it happened, when it first and last happened (in your
+  browser's time zone), and its order numbers. Each order number opens the Orders list searched for that number.
+  **Clear** closes one alert. The card is not there while no alert is open.
+- **On every AccessBay screen.** While a critical alert is open, a red banner at the top says so and links to Health.
+  One open alert is named in the banner; more than one is counted. It is announced to a screen reader as a status
+  message. Only people who can manage AccessBay settings see it, in AccessBay Free and AccessBay Pro alike.
+- **Not twice for email providers.** When an email provider is failing, AccessBay already shows its own notice, "Email
+  delivery has a problem", with a link to Email providers. While that notice is showing, the banner leaves buyer-email
+  alerts out of its count, so the same cause is not announced twice. Every other alert still shows in the banner, and the
+  Health screen always lists all of them.
+
+**What the key-email check looks at.** Once a day AccessBay compares the WooCommerce orders paid in the last two days
+with its own. A fulfilled order counts as delivered only when its key email was accepted by a provider, or was held by
+the send guard on a site that is not production. A key email that is still queued, failed, bounced, held for another
+reason or dead-lettered after the two-hour grace, or never queued at all, raises the alert and names that status.
+
+**Queued too long and held emails** are checked when the health ping runs and on every AccessBay admin screen, not only
+from the background task runner, so a stopped queue is still found.
+
+### Alert emails
+
+AccessBay emails the site administrator's address about open critical alerts, through the same providers and send guard
+as its other email ([Email setup](/guide/email/)). Choose how often under **Settings > Email settings > Critical alert
+emails** (`alert_cadence`; the setting shows its own help text there):
+
+- **Hourly** (the default): one email an hour listing the critical alerts opened or raised again since the last one.
+- **Daily**: the same, once a day.
+- **Immediately**: one email for each alert, and another only when a new order joins it.
+
+Nothing is sent when no critical alert is open, and a second run in the same hour or day sends nothing more. The email
+holds alert codes, times, counts and order numbers only: no licence key, customer email or name, or secret. It goes
+only to your own site administrator; AccessBay sends nothing to WPAnchorBay or any other third party.
+
+Open alerts are also listed by `GET /wp-json/accessbay/v1/admin/alerts` (for the manage capability) and cleared with
+`POST /wp-json/accessbay/v1/admin/alerts/clear` and the alert's `code`.
+
 ## Health ping for an uptime monitor
 
 Point an external monitor at the health ping:
@@ -284,7 +398,10 @@ curl -X POST https://example.com/wp-json/accessbay/v1/health/ping
 ```
 
 It answers `200` with `{"status":"ok","age":120}` while nothing is critical, and `503` with
-`{"status":"critical","age":120}` when something is. `age` is the number of seconds since the newest check result
+`{"status":"critical","age":120}` when something is. It also answers `503` while a critical alert is open
+(see [Critical alerts](#critical-alerts)), and then adds `"alerts"`, the number of open alerts:
+`{"status":"critical","age":120,"alerts":2}`. The ping reads what AccessBay has stored and makes no network call.
+`age` is the number of seconds since the newest check result
 (`null` before any check has run). Use `POST`: a monitor that can only send `GET` can use the same address, but a cache
 in front of the site may answer a `GET` from its copy.
 

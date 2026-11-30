@@ -5,7 +5,7 @@ description: "How the Settings screen works, what every setting does, how to sho
 ## The Settings screen
 
 Go to AccessBay > Settings. The screen has sections: **General**, **Email settings**, **Network**, **Logging**,
-**Licensing** and **Plugin**. API keys and Email providers have their own entries in the sidebar. To jump straight to a
+**Licensing**, **Installs** and **Plugin**. Email providers has its own entry in the sidebar. To jump straight to a
 setting, [search for it](/guide/finding-things/#settings-in-the-results).
 
 - A setting that is on or off is a full-width row: its name and help text on the left and a switch on the right.
@@ -17,8 +17,9 @@ setting, [search for it](/guide/finding-things/#settings-in-the-results).
 
 | Section | Setting | What it does |
 |---|---|---|
-| General | Mode | Test marks new orders and licences as test ones, so they stay apart from real ones. Live is for real customers. |
-| General | New order origin | Where new orders start: WooCommerce, AccessBay's own checkout, or both while you switch over. |
+| General | Mode | Test marks new orders and licences as test ones, so they stay apart from real ones. Live is for real customers. Switching from live to test while live sites are activated asks you to confirm first: in test mode the licence server does not recognise live sites, so they stop validating until you switch back. |
+| General | New order origin | Where new orders start. In this release orders come from WooCommerce, so leave it on WooCommerce. Only WooCommerce is offered: there is no checkout built into AccessBay yet, and a later release adds the other choices. See [Known limits](/guide/known-limits/). |
+| General | Use AccessBay pricing styles | On by default. On: the [pricing table](/guide/pricing-table/) wears AccessBay's light look, built from your theme's text colour and font. Off: only the layout is added, so your theme and your own CSS style it. A filter in code overrides this. See [Match your theme](/guide/match-your-theme/). |
 | General | Archived products | Keep updates: customers with a valid licence keep downloads and updates after you archive a product, until their licence expires. Stop updates: archiving ends downloads and updates for everyone. Archiving always ends new sales. |
 | General | Event retention | How many days AccessBay keeps finished background events before deleting them (1 to 3650). Licences, orders and their history are not affected. |
 | General | Delay warning | Minutes a background task may wait to run before the background-tasks check warns (1 to 59). See [Health checks](/guide/health-checks/). |
@@ -26,27 +27,45 @@ setting, [search for it](/guide/finding-things/#settings-in-the-results).
 | General | Support email | The address customers see on the thank-you page and in the customer portal when they need help. Empty shows none. |
 | Email settings | Email history | Days to keep a record of each email AccessBay sends, with its delivery results and the site email log. 0 keeps everything (0 to 3650). |
 | Email settings | Email retry period | Days a failed email keeps being retried before it is given up (1 to 5). |
-| Email settings | Staging email addresses | On a staging site, email is sent only to these addresses and to administrators. |
+| Email settings | Staging email addresses | On a staging site, email is sent only to these addresses and to administrators. Enter one address per line, or separate them with commas. |
+| Email settings | Email buyers about new releases | On by default. Whether publishing a stable release emails your buyers. Off, a release published in the meantime is never emailed later. See [Emailing buyers about a release](/guide/products/#emailing-buyers-about-a-release). |
 | Email settings | Send a daily test email | Once a day, send a short test email through each email provider. Off by default. |
 | Email settings | Daily test email recipient | Where the daily test email goes. Empty uses the site administrator address. |
-| Email settings | Email problem alerts | Who is emailed when an email provider stops working and again when it recovers, up to ten addresses. Empty uses the site administrator address. |
-| Network | Trusted proxies | Servers that pass visitors' requests on to your site, such as a load balancer. One IP address or range (CIDR) per line. AccessBay believes the visitor address they report. |
+| Email settings | Email problem alerts | Who is emailed when an email provider stops working and again when it recovers, up to ten addresses, one per line or separated by commas. Empty uses the site administrator address. |
+| Email settings | Critical alert emails | How often the site administrator is emailed about problems that can leave a paying customer without a licence key: **Hourly** (the default) or **Daily** sends one summary of the new problems, **Immediately** sends one email per problem. Nothing is sent when there are none. Open alerts also show on the Health screen and in a banner on every AccessBay screen; see [Health checks](/guide/health-checks/#critical-alerts). |
+| Network | Trusted proxies | Servers that pass visitors' requests on to your site, such as a load balancer. One IP address or range (CIDR) per line; commas also work. AccessBay believes the visitor address they report. |
 | Network | Behind Cloudflare | Turn on if your site is served through Cloudflare, so AccessBay sees each visitor's real address. |
-| Logging | Request log retention | Days to keep the record of requests to your site (1 to 90). |
-| Logging | Request log size | The most requests the log keeps, the oldest removed first (1000 to 1,000,000). |
+| Logging | Request log retention | Days to keep the record of requests to your site, with each visitor's full IP address (0 to 3650, default 90). 0 keeps everything. |
+| Logging | Download log retention | Days to keep the record of package downloads, with the full IP address (0 to 3650, default 90). 0 keeps everything. |
+| Logging | Audit log retention | Days to keep the record of who changed what in your store (0 to 3650, default 365). 0 keeps everything. |
+| Logging | Licence timeline retention | Days to keep each licence's timeline of events (0 to 3650, default 365). 0 keeps everything. |
+| Logging | Imported legacy log retention | Days to keep the log lines and activation IP addresses copied from your old licence system by an import (0 to 3650, default 365). 0 means imported logs are never pruned. |
+| Logging | Request log size | The most requests the log keeps, the oldest removed first (1000 to 1,000,000, default 100,000). |
 | Licensing | Longest access period | The furthest ahead you can set the date a customer's access ends, in days (1 to 365). |
 | Licensing | Licence key prefix | The letters every new licence key starts with. |
 | Licensing | Free staging sites | How many staging sites a licence can keep active without counting toward its site limit. 0 turns this off (0 to 1000). |
+| Licensing | Site change mode | How often a licence may move to a new site: self-service (the default; customers move it themselves, within the allowance below) or request only (once a licence's sites are used, every new site is refused until you reset the licence). A product can choose its own mode: open the product's **Sites** tab and use **Site change mode** (it follows this setting until you choose one). Staging sites, the same site again and sites you deactivated never count; unlimited licences are never limited. See [How often a licence can move to a new site](/guide/activations/#how-often-a-licence-can-move-to-a-new-site). |
+| Licensing | Site change allowance | In self-service, how many new sites a licence may take beyond its site limit within the window below (0 to 100, default 1). With 0, a licence whose sites are used takes a new site only once the window has passed or you reset it. |
+| Licensing | Site change window | In self-service, the number of days the site change allowance counts over (1 to 365, default 30). |
+| Licensing | Refused sites before a licence is flagged | A licence is flagged for review when more different sites than this were refused activation within the flag window (1 to 100, default 2). The flag only tells you; it never suspends the licence. See [Abuse flag](/guide/licences/#abuse-flag). |
+| Licensing | Flag window | The number of hours the refused sites count over (1 to 720, default 24). |
+| Installs | Collect install statistics | On by default. Count the anonymous daily pings that plugins built with the SDK send to your store. Turned off, pings are answered and dropped. See [Install statistics](/guide/install-statistics/). |
+| Installs | Active install window | An install counts as active while its last ping is at most this many days old (1 to 90). |
+| Installs | Install statistics retention | Days after which an install that stopped pinging is deleted, with any address and email it shared (30 to 730). |
 | Plugin | Delete data when the plugin is deleted | See below. |
+| Plugin | What an erasure request does to order billing details | Follow the WooCommerce setting (the default), keep the billing address and VAT number, or erase them. See below. |
 | Plugin | AccessBay in the admin bar | See below. |
+| Plugin | Share this site's address and admin email with WPAnchorBay | Off by default. See [Self-update of AccessBay](/guide/self-update/). |
+
+Settings that offer a choice show readable labels, not raw values.
 
 The [email setup](/guide/email/) page explains the email settings in context, and
 [Health checks](/guide/health-checks/) explains Delay warning.
 
 ## The Plugin section
 
-The Plugin section holds the settings about the plugin itself rather than your store. Both settings are off until you
-turn them on.
+The Plugin section holds the settings about the plugin itself rather than your store. Its on-or-off settings are off
+until you turn them on. The erasure setting is a choice and starts as Follow the WooCommerce setting.
 
 ## AccessBay in the admin bar
 
@@ -72,6 +91,23 @@ folder.
 
 You can also opt in for every site at once by setting `ACCESSBAY_REMOVE_ALL_DATA` to `true` in your site's
 configuration file.
+
+## What an erasure request does to order billing details
+
+When someone asks for their personal data to be erased (Tools > Erase Personal Data), AccessBay always replaces the
+email, IP address and attribution on their orders and keeps the orders themselves for your tax records. The customer
+record always loses its name, email, company, VAT number and addresses. This setting decides only about the billing
+address an order may hold, which is where the VAT number and the billed name and company are kept. AccessBay Free
+stores no billing details on its own orders. WooCommerce or an add-on may.
+
+- **Follow the WooCommerce setting.** The default. The details are erased if WooCommerce > Settings > Accounts &
+  privacy > "Remove personal data from orders on request" is on. They are kept if it is off or WooCommerce is not
+  active.
+- **Keep the billing address and VAT number.** The details stay as tax records.
+- **Erase the billing address and VAT number.** The details are cleared.
+
+WooCommerce's own orders always follow the WooCommerce setting, whatever you choose here. See
+[Privacy and erasing customer data](/guide/privacy/).
 
 ## Erase all data
 

@@ -29,7 +29,7 @@ sell. This page lists what works in the current release. Anything planned is on 
 ### Orders and checkout through WooCommerce
 
 - **Paid orders create licences.** You connect each WooCommerce product to an AccessBay price, and a paid order issues
-  the licence on its own.
+  the licence on its own. You can change or disconnect a connection later; orders already placed keep their price.
 - **Refunds and disputes reverse access.** A refund on the order ends the licence's access. You record a dispute on
   the order in AccessBay.
 - **Orders screen.** See where each order came from, its payment status and whether AccessBay issued the licences they
@@ -42,7 +42,7 @@ sell. This page lists what works in the current release. Anything planned is on 
 - **Signed and short-lived.** Update information is signed, and download links expire.
 - **Client SDK (beta).** Add the SDK to your plugin to activate a licence and ask your site for updates. It
   comes as a separate zip with each release, and gives you a licence screen, WP-CLI commands and a Site Health test.
-  See [SDK](/developers/sdk/).
+  It can also deliver a free plugin with no licence at all. See [SDK](/developers/sdk/).
 
 ### Customers
 
@@ -66,11 +66,13 @@ sell. This page lists what works in the current release. Anything planned is on 
 - **Search and saved views.** Search licences, customers, orders, products and settings from anywhere, and filter and
   save views on every list. See [Search and filters](/guide/finding-things/).
 - **Light and dark.** Choose the look in the theme menu.
+- **Menu your way.** The WordPress menu collapses on the AccessBay screen; each person can turn that off.
 
 ### REST API and WP-CLI
 
-- **REST API.** Every route is under `accessbay/v1` and listed in the [API reference](/api/). Create API keys with
-  limited permissions under AccessBay > API keys, and read [REST conventions](/developers/rest-conventions/).
+- **REST API.** Every route is under `accessbay/v1` and listed in the [API reference](/api/). In 1.0.x the admin
+  routes take a signed-in administrator and the licence routes take a licence key; read
+  [REST conventions](/developers/rest-conventions/). API keys for your own tools are planned for a later release.
 - **WP-CLI.** `wp accessbay` commands cover products, prices, releases, customers, licences, health and keys, for
   scripts and for setting up a test site.
 
@@ -80,16 +82,31 @@ sell. This page lists what works in the current release. Anything planned is on 
   and tells you in plain words how to fix a problem. See [Health checks](/guide/health-checks/).
 - **A secret you control.** Stored keys and credentials are encrypted with a secret kept in your server
   configuration. See [The secret key](/guide/secret-key/).
-- **No telemetry.** AccessBay and the SDK send no usage data to anyone. [Network calls](/developers/network-calls/)
-  lists every request they make.
+- **Usage statistics you can see and switch off.** AccessBay sends one anonymous count a day to the AccessBay update
+  server on wpanchorbay.com: its own version, the WordPress and PHP versions, and a random install id. It sends the site
+  address and admin email only if an administrator ticks a box, and one line in `wp-config.php` turns the count off.
+  [Network calls](/developers/network-calls/) lists every request AccessBay and the SDK make, and what each one
+  sends.
 - **Your data stays.** Deleting the plugin keeps your records unless you opt in to remove them, and you can erase
   everything on purpose from the Settings screen.
 
+### Free products and install statistics
+
+- **Free products.** Set a product's Access to Free download, in wp-admin or with WP-CLI, and anyone can download its newest release, and get updates for it,
+  without a licence key. The download records no buyer data. AccessBay counts downloads per release and day. See
+  [Free products](/guide/free-products/).
+- **Install statistics.** Plugins you build with the SDK can send an anonymous daily count, so you can see how many
+  sites run which version of your plugin. Sites share their address and admin email only if they choose to, and
+  AccessBay's WordPress privacy tools can export and erase those details. See
+  [Install statistics](/guide/install-statistics/).
+- **AccessBay updates itself.** The copy you download from wpanchorbay.com is offered new versions in wp-admin, like
+  any other plugin. See [Self-update of AccessBay](/guide/self-update/).
+
 ### Free and Pro
 
-Everything above is in the free plugin, which works fully on its own. AccessBay Pro is in development and adds no
-working features yet, so nothing on this page is Pro only today. The planned Pro features are on the
-[Roadmap](/roadmap/).
+Everything above is in the free plugin, which works fully on its own. AccessBay Pro is in development and not released
+yet, so nothing on this page is Pro only today. Its features, [beta releases](/guide/pro-beta-releases/) and the
+[Versions report](/guide/pro-versions-report/), are described ahead of release. The other planned Pro features are on the [Roadmap](/roadmap/).
 
 ## Use cases
 

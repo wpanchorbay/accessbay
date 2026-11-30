@@ -43,7 +43,9 @@ Go to Settings > Email providers, select **Add provider** and pick **Resend**.
 
 ## Common errors
 
-- **The test fails with an authentication error.** The key is wrong or was deleted. Create a new one.
+- **The test fails with an authentication error.** The key is wrong or was deleted (Resend answers "API key is
+  invalid"). AccessBay pauses the provider at once and records an alert. Create a new key, enter it in AccessBay and
+  test again.
 - **Resend refuses the email.** The From address is on a domain that isn't verified yet. While a domain is not
   verified, Resend may allow test emails only to your own address. AccessBay treats this refusal as a setup problem
   with the provider, not as a problem with the email, so verify the domain and test again.

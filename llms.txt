@@ -13,8 +13,12 @@ Full text: https://docs.wpanchorbay.com/accessbay/llms-full.txt
   How other plugins can extend AccessBay, today and later.
 - Hooks: https://docs.wpanchorbay.com/accessbay/developers/hooks/
   AccessBay's public actions and filters.
+- Managed WooCommerce products: https://docs.wpanchorbay.com/accessbay/developers/managed-woocommerce-products/
+  The five REST routes, the catalog/product_changed event and the CatalogWriteGuard extension point behind AccessBay's managed WooCommerce products.
 - Network calls: https://docs.wpanchorbay.com/accessbay/developers/network-calls/
   Every request AccessBay and the AccessBay SDK make over the network, when they make it, and what each one sends.
+- Pricing table styling: https://docs.wpanchorbay.com/accessbay/developers/pricing-table-styling/
+  The CSS custom properties, class names, filter, block styles and setting you can rely on when you style the pricing table.
 - REST conventions: https://docs.wpanchorbay.com/accessbay/developers/rest-conventions/
   The rules every AccessBay REST route follows, including authentication, errors, retries, rate limits and headers.
 - SDK: https://docs.wpanchorbay.com/accessbay/developers/sdk/
@@ -23,26 +27,44 @@ Full text: https://docs.wpanchorbay.com/accessbay/llms-full.txt
   Everything AccessBay does today, grouped by what you do with it, and the kinds of software business it fits.
 - Sites: https://docs.wpanchorbay.com/accessbay/guide/activations/
   The Sites screen, what each column means, and how to deactivate a site.
+- Activity: https://docs.wpanchorbay.com/accessbay/guide/activity/
+  The Activity screen shows every request to your licensing routes, every package download and every change made in AccessBay, with filters and a CSV download. Who can open it and how long rows are kept.
 - Email setup: https://docs.wpanchorbay.com/accessbay/guide/email/
   How AccessBay sends email, how to add email providers, what happens when one fails, and what the email logs keep.
 - Search and filters: https://docs.wpanchorbay.com/accessbay/guide/finding-things/
   How to use AccessBay's search dialog, the filter row on list screens, saved views, and shareable links.
+- Free products: https://docs.wpanchorbay.com/accessbay/guide/free-products/
+  Give away a product with no licence key. How to make a product public, how people download it, and what AccessBay records.
 - Health checks: https://docs.wpanchorbay.com/accessbay/guide/health-checks/
   What AccessBay checks about its own server, how to read the Health screen, what each message means and how to fix it, and how to point an uptime monitor at it.
+- Install statistics: https://docs.wpanchorbay.com/accessbay/guide/install-statistics/
+  What your store collects when plugins built with the SDK send their daily count, who can opt in to share contact details, how long it keeps them, and how to export or erase them.
 - Installation: https://docs.wpanchorbay.com/accessbay/guide/installation/
   Install and activate AccessBay, what activation sets up, and what deactivating or deleting it removes.
 - Introduction: https://docs.wpanchorbay.com/accessbay/guide/introduction/
   What AccessBay is, who it is for, what it does today, and a tour of its screens.
 - Known limits: https://docs.wpanchorbay.com/accessbay/guide/known-limits/
-  What this release of AccessBay leaves out, and how updating from one release to the next is meant to work.
+  What this release of AccessBay leaves out, and how updating from one release to the next works.
 - Licence: https://docs.wpanchorbay.com/accessbay/guide/licence/
   The licences AccessBay and its client SDK are released under, what they mean for plugins you build with the SDK, and how to get the source.
 - Licences: https://docs.wpanchorbay.com/accessbay/guide/licences/
   The Licences screen, what each column and status means, and how to filter licences.
+- Match your theme: https://docs.wpanchorbay.com/accessbay/guide/match-your-theme/
+  Make the pricing table, the customer portal and the thank-you panel look like the rest of your site, with the block's own settings, your theme, or a few lines of CSS.
+- Moving a site: https://docs.wpanchorbay.com/accessbay/guide/moving-a-site/
+  How a customer moves a licence to a new site, what happens to the old site, and what Last seen tells you.
 - Orders: https://docs.wpanchorbay.com/accessbay/guide/orders/
   The Orders screen, what each column and status means, and how to filter orders.
 - Plugin settings: https://docs.wpanchorbay.com/accessbay/guide/plugin-settings/
   How the Settings screen works, what every setting does, how to show AccessBay in the admin bar, and how to erase all AccessBay data.
+- Pricing table: https://docs.wpanchorbay.com/accessbay/guide/pricing-table/
+  Show a product's prices with Buy buttons on any page, with a block or a shortcode, when you sell through WooCommerce.
+- Privacy and erasing customer data: https://docs.wpanchorbay.com/accessbay/guide/privacy/
+  What AccessBay exports and erases through WordPress's privacy tools, what it keeps for tax and licence records, and wording for your privacy policy.
+- Beta releases (Pro): https://docs.wpanchorbay.com/accessbay/guide/pro-beta-releases/
+  Ship a release to beta testers first, then move the same package to every site.
+- Versions report (Pro): https://docs.wpanchorbay.com/accessbay/guide/pro-versions-report/
+  See which versions of your plugin your active sites run, for one product at a time, and open the report for a product from a link.
 - Products: https://docs.wpanchorbay.com/accessbay/guide/products/
   The Products screen, its columns and filters, and what the Draft, Active and Archived statuses mean.
 - Brevo: https://docs.wpanchorbay.com/accessbay/guide/providers/brevo/
@@ -65,10 +87,20 @@ Full text: https://docs.wpanchorbay.com/accessbay/llms-full.txt
   How the WordPress mail provider works in AccessBay, and how to use it with WP Mail SMTP, FluentSMTP or a similar plugin.
 - ZeptoMail: https://docs.wpanchorbay.com/accessbay/guide/providers/zeptomail/
   How to connect ZeptoMail (Zoho) to AccessBay - verify a domain, copy the Send Mail token and fill in the form. Delivery events are not available.
+- Release advisories: https://docs.wpanchorbay.com/accessbay/guide/release-advisories/
+  Warn about a version of your software, ask buyers to acknowledge it, or block it, with WP-CLI or the REST API.
 - Requirements: https://docs.wpanchorbay.com/accessbay/guide/requirements/
   The WordPress, PHP and database versions AccessBay needs, and the PHP extensions it checks for.
 - The secret key: https://docs.wpanchorbay.com/accessbay/guide/secret-key/
   Set ACCESSBAY_SECRET before going live, what happens without it, and how to change it safely.
+- Self-update of AccessBay: https://docs.wpanchorbay.com/accessbay/guide/self-update/
+  How AccessBay updates itself from the AccessBay update server, what it sends, and how to turn the updates or the daily count off.
+- Troubleshooting: https://docs.wpanchorbay.com/accessbay/guide/troubleshooting/
+  Fixes for the problems people meet most often with updates and with licence activation from an SDK plugin.
+- Manage WooCommerce products from AccessBay: https://docs.wpanchorbay.com/accessbay/guide/woocommerce/
+  Let AccessBay create and keep your WooCommerce product, its variations and their prices in step, and what you still edit in WooCommerce.
+- WP-CLI commands: https://docs.wpanchorbay.com/accessbay/guide/wp-cli/
+  Every wp accessbay command with its options, for products, prices, customers, licences, releases, signing keys, background jobs, health checks and trusted proxies.
 - Roadmap: https://docs.wpanchorbay.com/accessbay/roadmap/
   Where AccessBay stands today and where it is heading, from a WooCommerce licensing layer to a complete store for software and digital goods.
 - Trademarks: https://docs.wpanchorbay.com/accessbay/trademarks/

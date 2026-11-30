@@ -12,8 +12,8 @@ is built by WPAnchorBay and released under the GPL (version 3 or later).
 - **Protected downloads:** digital goods that only paying customers can download.
 
 At first, orders come from WooCommerce: a paid WooCommerce order creates the matching AccessBay licence and download.
-A checkout built into AccessBay, without WooCommerce, is planned for a later release. An optional AccessBay Pro plugin
-will add further features on top of the free plugin. [Known limits](/guide/known-limits/) lists what the current
+A checkout built into AccessBay, without WooCommerce, is planned for a later release. AccessBay Pro is a separate add-on
+that is not released yet. [Known limits](/guide/known-limits/) lists what the current
 release leaves out.
 
 ## A tour of the screens
@@ -27,10 +27,13 @@ From top to bottom, the sidebar has:
 - A **Search** box. Select it, or press `/`, to search licences, customers, orders, products and settings
   ([Search and filters](/guide/finding-things/)).
 - The screens, with the Dashboard first and then four groups: **Sales** (Products, Orders, Customers, WooCommerce products),
-  **Licensing** (Licences, Sites, API keys), **Email** (Email providers, Email settings, Email log) and
-  **System** (Health, API test tool, Settings). Add-ons, such as AccessBay Pro, can add items of their own, under
+  **Licensing** (Licences, Sites), **Email** (Email providers, Email settings, Emails, Email log) and
+  **System** (Activity, Health, API test tool, Settings). Activity shows only to administrators. Add-ons, such as AccessBay Pro, can add items of their own, under
   **Add-ons** if they name no group.
 - A footer with a link to the documentation (**Docs**) and the theme menu, where you choose a light or dark look.
+
+AccessBay collapses the WordPress menu on its own screen to give itself more room. To keep the menu open, turn off
+**Collapse the WordPress menu** under **Settings > General > Your screen**. The choice applies to your account only.
 
 On a tablet or phone, a slim bar at the top holds the logo and a menu button. The menu shows the same screens, and
 also search, the theme choice, settings and docs.
@@ -41,14 +44,14 @@ in view when you scroll, just under the WordPress admin bar.
 
 | Screen | What you do there |
 |---|---|
-| Dashboard | See store counts and the next steps to take. |
+| Dashboard | See store counts and the next steps to take. On a new store the first step is **Create your first product**. |
 | [Products](/guide/products/) | Create and manage what you sell, its prices and its releases. |
 | [Orders](/guide/orders/) | See the orders that created licences. |
 | Customers | See who bought from you, with their email, company, country and join date. |
 | [Licences](/guide/licences/) | Find a licence and act on it. |
 | [Sites](/guide/activations/) | See which sites use a licence and deactivate one. |
 | API test tool | Try the licence calls against test licences. It works in test mode only. |
-| WooCommerce products | Connect each WooCommerce product to an AccessBay price. |
+| WooCommerce products | Connect each WooCommerce product to an AccessBay price, change it, or choose Not connected to disconnect it. A change applies to new orders only. |
 | [Email log](/guide/email/#the-email-log) | See the email AccessBay and your site send. |
 | [Settings](/guide/plugin-settings/) | Change how AccessBay behaves, and add email providers ([Email setup](/guide/email/)). |
 | [Health](/guide/health-checks/) | See what AccessBay checks on your site, and fix what it found. |

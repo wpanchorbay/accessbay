@@ -19,8 +19,8 @@ from the plugin. The plugin's service needs a verified sender or domain, like an
 
 ## Fill in AccessBay
 
-There is nothing to fill in. The provider has no key, host or password. It uses the From address of the email, which
-the plugin may override.
+The provider has no key, host or password. It has two optional fields, **From address** and **From name**. Leave
+them empty to use the site name and WordPress's default address. The mail plugin may still override the From address.
 
 **Test connection** sends one test email to your own admin address. Use **Send test email** to send to another
 address.
