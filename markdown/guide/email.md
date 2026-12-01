@@ -246,6 +246,15 @@ Go to AccessBay > Email log. It has three tabs, **AccessBay email**, **All site 
 
 The logs keep recipients, subjects, times and results. They don't keep the body of any email.
 
+**What the licence key email shows beside each key.** Each key is listed with its product's name, the sites it allows
+("1 site", "5 sites" or "Unlimited sites") and when it ends: "Expires" and the date in your site's date format
+("Expired" when that date has passed), "Never expires" for a licence with no end, or "Valid for 365 days from first
+activation" when the licence's term only starts once the buyer activates it. Terms bought or granted later on such a
+licence add up ("Valid for 395 days from first activation"), and a lifetime one among them makes it "Never expires".
+These come from the licence and the product, read when the email is sent, so a
+later change to the sites shows in a resend. They carry no buyer details. If one licence's details can't be read, its
+key is still sent, without them. The preview in the email editor shows sample details.
+
 **Licence key emails after a refund.** The email with the buyer's licence keys is put together when it is sent, not when
 the order is paid. Each time it goes out (the first send, an automatic retry, or a **Resend**), AccessBay checks each
 licence at that moment and leaves out the key of any licence that has ended: refunded, revoked, charged back or voided.

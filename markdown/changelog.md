@@ -4,18 +4,16 @@ description: "What changed in each version of AccessBay and its SDK, newest firs
 ---
 This page lists what changed in each release of AccessBay and the AccessBay SDK, newest first.
 
-## AccessBay 1.0.1
-
-- Settings > General has a new choice under "Your screen": **Collapse the WordPress menu**. It is on by default; turn it off to keep the WordPress menu open on the AccessBay screen. The choice applies to your account only.
-- Open alerts on the Health screen show when they first and last happened in your own time zone. Before, the UTC time was shown as if it were local time.
-- Publishing a release and the "Caches in front of your site" health check now ask for the update information several times, with and without compression, and compare every answer. This finds a server cache or page optimiser (ngx_pagespeed, for example) that answers the first request correctly and damages later ones. Keep every address that contains `/meta/` out of such tools.
-- When the secret comes from a key file and a leftover test-mode key is still in the database, the health check names the key file, not the `ACCESSBAY_SECRET` constant.
-- Dark theme: alert boxes have a plain background with a coloured edge and title, so they are easier to read.
-- Order screen: the Emails card has proper spacing while it loads and when it cannot load, and a clearer message when no email has been sent.
-
 ## AccessBay 1.0.0
 
 - First public release.
+- The licence key email shows, beside each key, the product, how many sites it covers and when it expires (or that it never expires, or how many days it runs from its first activation).
+- Settings > General has a choice under "Your screen": **Collapse the WordPress menu**. It is on by default; turn it off to keep the WordPress menu open on the AccessBay screen. The choice applies to your account only.
+- Open alerts on the Health screen show when they first and last happened in your own time zone.
+- Publishing a release and the "Caches in front of your site" health check ask for the update information several times, with and without compression, and compare every answer. This finds a server cache or page optimiser (ngx_pagespeed, for example) that answers the first request correctly and damages later ones. Keep every address that contains `/meta/` out of such tools.
+- When the secret comes from a key file and a leftover test-mode key is still in the database, the health check names the key file, not the `ACCESSBAY_SECRET` constant.
+- Dark theme: alert boxes have a plain background with a coloured edge and title, so they are easy to read.
+- The order page's Emails card keeps its spacing while it loads and when it cannot load, and says so plainly when no email has been sent.
 - AccessBay's row on the Plugins screen has a **Support** link, after the other links, that opens wpanchorbay.com/support, beside the **Manage** link.
 - Needs WooCommerce 10.5 or newer. On an older WooCommerce the WooCommerce connector does not start (no orders are turned into licences), and an admin notice and a Health row say "AccessBay needs WooCommerce 10.5.0 or newer; this site has X". The rest of AccessBay keeps working.
 - Licence keys, activations and seats, created from paid WooCommerce orders and reversed on a full refund, a refund of line quantities or a dispute. A partial refund without quantities keeps access and raises an alert. A full refund, a revoke or a lost dispute turns paid features off; an open dispute stops updates only.
