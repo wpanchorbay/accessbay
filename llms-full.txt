@@ -209,6 +209,8 @@ This page lists what changed in each release of AccessBay and the AccessBay SDK,
 ## AccessBay 1.0.0
 
 - First public release.
+- While the key is made, the thank-you page shows a calm "Checking your order…" state, then "Payment received" once the shop says the order is paid, and, after 30 seconds, a note that the buyer may close the page because the key will be in their email and in My Account. The test-mode "email held" note is shown only to someone who manages the store, never to a buyer, and the "All site email" log shows a notice above the table when another plugin sends the site's email.
+- The WooCommerce thank-you page shows the licence key seconds after payment: when it asks for a paid order whose licences are not issued yet, AccessBay issues them in that request instead of waiting about a minute for the background jobs. A key is never issued twice, and if this fails the page says "being prepared" and the background jobs finish the order as before.
 - The licence key email shows, beside each key, the product, how many sites it covers and when it expires (or that it never expires, or how many days it runs from its first activation).
 - Settings > General has a choice under "Your screen": **Collapse the WordPress menu**. It is on by default; turn it off to keep the WordPress menu open on the AccessBay screen. The choice applies to your account only.
 - Open alerts on the Health screen show when they first and last happened in your own time zone.
@@ -2427,7 +2429,9 @@ The licence email is the one a buyer waits for, so its state is shown to them. F
 | Not delivered | Bounced, failed, suppressed, or accepted and then reported bounced or as spam |
 | Not sent | Held or cancelled, for example while the shop's email is still being set up |
 
-**Held in test mode.** When AccessBay is in test mode (or the site is not a production site), the licence email is held, not sent, to every address except administrators and the test email list. The thank-you page and the portal's order line then say so in plain words: the email was held because the store is in test mode, the key is shown on the page and in the buyer's account, and the store owner can switch to live mode or add the address to the test email list. The text never contains a key. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
+**Held in test mode.** When AccessBay is in test mode (or the site is not a production site), the licence email is held, not sent, to every address except administrators and the test email list. Only someone who manages the store (WooCommerce or AccessBay administrator) sees a note about it on the thank-you page: it says the licence email to that address was held because the store is in test mode, that WooCommerce's own order emails are separate and still go out, and that you can switch to live mode or add the address to the test email list. This is decided for each request, never from the page's cached HTML. A buyer never sees test mode: the answers the thank-you page and the portal fetch for a buyer carry neither the "held" flag nor the masked address of such an email, so the thank-you page says only where licence keys are sent and the portal says no licence email has been sent for the order. The text never contains a key. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
+
+**When another plugin sends your email.** If a mail plugin replaces WordPress's `wp_mail()` or hooks `pre_wp_mail`, the All site email tab cannot see that email. On such a site the tab shows a notice above the table, even when older entries are listed, and points to the AccessBay email tab, where AccessBay's own emails are still listed. The notice is hidden while a search or filter is on, so a filter with no results shows the normal "no matches" message. A `pre_wp_mail` hook counts only when a function other than WordPress core's is attached to it.
 
 The buyer sees the address with the middle of the name hidden and the whole domain kept (`j***@gmial.com`). If the email has not arrived, the buyer can ask for it again from their account, up to 3 times per order per hour. The new email goes to the same address, is recorded in the log as a resend of the first, and is checked like any other licence email: licences that have ended are left out, and with none left nothing is sent. A suppressed address is never mailed by this button and is never lifted by it; only you can lift a suppression in the log. No setting is needed, in Free or in Pro.
 
@@ -2523,7 +2527,8 @@ row matches when it has any ticked value. **Clear filters** appears when any fil
   (Delayed, Delivered, Bounced, Reported as spam) and **Email provider** (one provider, or all). The table shows the recipient,
   the template (with a "Possible duplicate" badge when it applies), the status, whether the provider reported
   delivery, the email provider, the number of attempts and a **Retry** button on a failed or held email. Where a provider can't report delivery, the delivery column says
-  so: "Sent. This provider doesn't report delivery."
+  so: "Sent. This provider doesn't report delivery." The list and an email's page refresh by themselves every 10 seconds
+  while an email is still waiting to send, and again each time you come back to them.
 - **All site email:** a **Search recipients** box and a **Result** filter (Sent, Failed). The table shows the recipient,
   subject, time, result and any error.
 
@@ -4032,6 +4037,18 @@ not rounded or guessed: the dispute is refused, an alert names the order, and yo
 in AccessBay Free and with AccessBay Pro.
 
 ## What buyers see after paying
+
+**The key comes in seconds.** When the thank-you page asks for a paid WooCommerce order whose licences are not issued
+yet, AccessBay issues them in that same request and the page shows the key at once, instead of waiting for the next
+background run (about a minute). It does this only for an order paid within the last hour, for the page that holds the
+order's key, and never issues a key twice: if two pages ask at once, or the background jobs are on the same order, one
+of them issues and the others find the key issued. If issuing in the page fails, the page keeps its calm waiting state (and, once its wait is over, says the keys are being prepared) and
+the background jobs finish the order as before; nothing about the error is shown to the buyer. The page never waits
+long on a busy database: after a few seconds it leaves the order to the background jobs, and it tries again at most
+every 3 minutes. An order cancelled, refunded or failed in WooCommerce is left to the background jobs. This is the same in
+AccessBay Free and with AccessBay Pro.
+
+**While the key is made,** the thank-you page shows a calm state in a polite live region (focus is never moved). Until the shop has answered, and while its answer cannot be fetched, it says only "Checking your order…", because the page also opens for orders that are not paid yet (bank transfer, cheque). Once the shop says the order is paid it reads "Payment received. Thank you!", "Creating your licence key, this usually takes a few seconds." and "We'll also email it to you.", with a slowly pulsing bar that stays still for visitors who prefer less motion; an order waiting for payment shows its own "waiting for payment confirmation" note instead. After 30 seconds it says "Still working. You can close this page: the key will be in your email and in My Account › Licences and downloads.", with a link to the account page when one is set.
 
 The thank-you page and the customer portal tell the buyer where the licence email stands, in one of five states: on its way, sent (not confirmed yet), delivered, not delivered, or not sent (the shop's email is still being set up). The address is shown with the middle of the name hidden and the whole domain kept, for example `j***@gmial.com`, so a typo in the domain is easy to spot.
 

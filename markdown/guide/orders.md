@@ -59,6 +59,18 @@ in AccessBay Free and with AccessBay Pro.
 
 ## What buyers see after paying
 
+**The key comes in seconds.** When the thank-you page asks for a paid WooCommerce order whose licences are not issued
+yet, AccessBay issues them in that same request and the page shows the key at once, instead of waiting for the next
+background run (about a minute). It does this only for an order paid within the last hour, for the page that holds the
+order's key, and never issues a key twice: if two pages ask at once, or the background jobs are on the same order, one
+of them issues and the others find the key issued. If issuing in the page fails, the page keeps its calm waiting state (and, once its wait is over, says the keys are being prepared) and
+the background jobs finish the order as before; nothing about the error is shown to the buyer. The page never waits
+long on a busy database: after a few seconds it leaves the order to the background jobs, and it tries again at most
+every 3 minutes. An order cancelled, refunded or failed in WooCommerce is left to the background jobs. This is the same in
+AccessBay Free and with AccessBay Pro.
+
+**While the key is made,** the thank-you page shows a calm state in a polite live region (focus is never moved). Until the shop has answered, and while its answer cannot be fetched, it says only "Checking your order…", because the page also opens for orders that are not paid yet (bank transfer, cheque). Once the shop says the order is paid it reads "Payment received. Thank you!", "Creating your licence key, this usually takes a few seconds." and "We'll also email it to you.", with a slowly pulsing bar that stays still for visitors who prefer less motion; an order waiting for payment shows its own "waiting for payment confirmation" note instead. After 30 seconds it says "Still working. You can close this page: the key will be in your email and in My Account › Licences and downloads.", with a link to the account page when one is set.
+
 The thank-you page and the customer portal tell the buyer where the licence email stands, in one of five states: on its way, sent (not confirmed yet), delivered, not delivered, or not sent (the shop's email is still being set up). The address is shown with the middle of the name hidden and the whole domain kept, for example `j***@gmial.com`, so a typo in the domain is easy to spot.
 
 - **Right after paying.** The state appears on the thank-you page only for the buyer who has just paid, within an hour of payment, or who is signed in to the account that owns the order. Anyone else gets the same "not found" answer as for an order that does not exist. While the key is not ready yet, the page says why: waiting for payment, being prepared, cancelled, payment reversed, licence ended, or a delivery problem.

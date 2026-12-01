@@ -7,6 +7,8 @@ This page lists what changed in each release of AccessBay and the AccessBay SDK,
 ## AccessBay 1.0.0
 
 - First public release.
+- While the key is made, the thank-you page shows a calm "Checking your order…" state, then "Payment received" once the shop says the order is paid, and, after 30 seconds, a note that the buyer may close the page because the key will be in their email and in My Account. The test-mode "email held" note is shown only to someone who manages the store, never to a buyer, and the "All site email" log shows a notice above the table when another plugin sends the site's email.
+- The WooCommerce thank-you page shows the licence key seconds after payment: when it asks for a paid order whose licences are not issued yet, AccessBay issues them in that request instead of waiting about a minute for the background jobs. A key is never issued twice, and if this fails the page says "being prepared" and the background jobs finish the order as before.
 - The licence key email shows, beside each key, the product, how many sites it covers and when it expires (or that it never expires, or how many days it runs from its first activation).
 - Settings > General has a choice under "Your screen": **Collapse the WordPress menu**. It is on by default; turn it off to keep the WordPress menu open on the AccessBay screen. The choice applies to your account only.
 - Open alerts on the Health screen show when they first and last happened in your own time zone.

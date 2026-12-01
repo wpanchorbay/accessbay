@@ -186,7 +186,9 @@ The licence email is the one a buyer waits for, so its state is shown to them. F
 | Not delivered | Bounced, failed, suppressed, or accepted and then reported bounced or as spam |
 | Not sent | Held or cancelled, for example while the shop's email is still being set up |
 
-**Held in test mode.** When AccessBay is in test mode (or the site is not a production site), the licence email is held, not sent, to every address except administrators and the test email list. The thank-you page and the portal's order line then say so in plain words: the email was held because the store is in test mode, the key is shown on the page and in the buyer's account, and the store owner can switch to live mode or add the address to the test email list. The text never contains a key. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
+**Held in test mode.** When AccessBay is in test mode (or the site is not a production site), the licence email is held, not sent, to every address except administrators and the test email list. Only someone who manages the store (WooCommerce or AccessBay administrator) sees a note about it on the thank-you page: it says the licence email to that address was held because the store is in test mode, that WooCommerce's own order emails are separate and still go out, and that you can switch to live mode or add the address to the test email list. This is decided for each request, never from the page's cached HTML. A buyer never sees test mode: the answers the thank-you page and the portal fetch for a buyer carry neither the "held" flag nor the masked address of such an email, so the thank-you page says only where licence keys are sent and the portal says no licence email has been sent for the order. The text never contains a key. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
+
+**When another plugin sends your email.** If a mail plugin replaces WordPress's `wp_mail()` or hooks `pre_wp_mail`, the All site email tab cannot see that email. On such a site the tab shows a notice above the table, even when older entries are listed, and points to the AccessBay email tab, where AccessBay's own emails are still listed. The notice is hidden while a search or filter is on, so a filter with no results shows the normal "no matches" message. A `pre_wp_mail` hook counts only when a function other than WordPress core's is attached to it.
 
 The buyer sees the address with the middle of the name hidden and the whole domain kept (`j***@gmial.com`). If the email has not arrived, the buyer can ask for it again from their account, up to 3 times per order per hour. The new email goes to the same address, is recorded in the log as a resend of the first, and is checked like any other licence email: licences that have ended are left out, and with none left nothing is sent. A suppressed address is never mailed by this button and is never lifted by it; only you can lift a suppression in the log. No setting is needed, in Free or in Pro.
 
@@ -282,7 +284,8 @@ row matches when it has any ticked value. **Clear filters** appears when any fil
   (Delayed, Delivered, Bounced, Reported as spam) and **Email provider** (one provider, or all). The table shows the recipient,
   the template (with a "Possible duplicate" badge when it applies), the status, whether the provider reported
   delivery, the email provider, the number of attempts and a **Retry** button on a failed or held email. Where a provider can't report delivery, the delivery column says
-  so: "Sent. This provider doesn't report delivery."
+  so: "Sent. This provider doesn't report delivery." The list and an email's page refresh by themselves every 10 seconds
+  while an email is still waiting to send, and again each time you come back to them.
 - **All site email:** a **Search recipients** box and a **Result** filter (Sent, Failed). The table shows the recipient,
   subject, time, result and any error.
 
