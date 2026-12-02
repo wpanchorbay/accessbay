@@ -161,7 +161,7 @@ order numbers:
 - its address was **refused** because it is blocked or has bounced;
 - it is **held** because its recipient is not on the staging email addresses of a site that is not production;
 - it has **waited in the queue for more than 30 minutes**;
-- it is **held because the site is in test mode** (this alert is raised at most once a day).
+- it is **held because the order is a test order** (this alert is raised at most once a day).
 
 The daily comparison with WooCommerce checks too: a fulfilled order whose key email was not sent, was still queued,
 failed or was held after two hours raises an alert with that status.
@@ -186,7 +186,7 @@ The licence email is the one a buyer waits for, so its state is shown to them. F
 | Not delivered | Bounced, failed, suppressed, or accepted and then reported bounced or as spam |
 | Not sent | Held or cancelled, for example while the shop's email is still being set up |
 
-**Held in test mode.** When AccessBay is in test mode (or the site is not a production site), the licence email is held, not sent, to every address except administrators and the test email list. Only someone who manages the store (WooCommerce or AccessBay administrator) sees a note about it on the thank-you page: it says the licence email to that address was held because the store is in test mode, that WooCommerce's own order emails are separate and still go out, and that you can switch to live mode or add the address to the test email list. This is decided for each request, never from the page's cached HTML. A buyer never sees test mode: the answers the thank-you page and the portal fetch for a buyer carry neither the "held" flag nor the masked address of such an email, so the thank-you page says only where licence keys are sent and the portal says no licence email has been sent for the order. The text never contains a key. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
+**Held in test mode.** The email follows the mode of its order, not the mode the store is in now. The licence email of a test order is held, and stays held after you switch to live mode, so a test order never mails a buyer; the email of a live order is sent even while AccessBay is still in test mode. On a site that is not a production site, every email is held. Held mail goes only to administrators and the test email list. Only someone who manages the store (WooCommerce or AccessBay administrator) sees a note about it on the thank-you page: it says the licence email to that address was held because the order is a test order, that WooCommerce's own order emails are separate and still go out, and that you can add the address to the test email list to send it. Switching to live mode does not release it. This is decided for each request, never from the page's cached HTML. A buyer never sees test mode: the answers the thank-you page and the portal fetch for a buyer carry neither the "held" flag nor the masked address of such an email, so the thank-you page says only where licence keys are sent and the portal says no licence email has been sent for the order. The text never contains a key. An email with no order (for example a customer portal link) follows the store's mode. If AccessBay cannot read the mode of an email's order, it holds the email instead of guessing, raises a buyer-email alert, and you can retry it from its page. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
 
 **When another plugin sends your email.** If a mail plugin replaces WordPress's `wp_mail()` or hooks `pre_wp_mail`, the All site email tab cannot see that email. On such a site the tab shows a notice above the table, even when older entries are listed, and points to the AccessBay email tab, where AccessBay's own emails are still listed. The notice is hidden while a search or filter is on, so a filter with no results shows the normal "no matches" message. A `pre_wp_mail` hook counts only when a function other than WordPress core's is attached to it.
 
@@ -278,7 +278,7 @@ for, is still sent, because it is still the buyer's key.
 
 This works the same in AccessBay Free and with AccessBay Pro, and there is nothing to set up.
 
-**Held emails.** A held email has not been tried yet. The list shows the reason under its status, for example "Held: test mode or not a live site", and the email's page has a "Why this email is held" box with what to do. When AccessBay is in test mode, a notice at the top of the AccessBay email tab says "AccessBay is in test mode": emails to customers are held, and switching to live mode sends them.
+**Held emails.** A held email has not been tried yet. The list shows the reason under its status, for example "Held: test mode or not a live site", and the email's page has a "Why this email is held" box with what to do. When AccessBay is in test mode, a notice at the top of the AccessBay email tab says "AccessBay is in test mode": emails with no order, and emails of test orders, are held. Switching to live mode releases the first kind; a test order's email stays held.
 
 ### Filtering the logs
 

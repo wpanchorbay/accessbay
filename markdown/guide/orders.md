@@ -45,6 +45,13 @@ not change it.
   (see [If you used License Server before](/guide/woocommerce/#if-you-used-license-server-before)). **Retry** on such
   an order is refused with that reason and the WP-CLI command for issuing a licence by hand.
 
+**Revoking access on a free order.** A WooCommerce order with a total of 0 (a free product or a fully discounted cart)
+has no charge, but you can still revoke its licences. Once the order is paid, the same **Revoke access** action takes
+the licences back, and repeating it changes nothing. An order that is not paid yet cannot be revoked, and neither can a
+free manual or imported order. If you set a free WooCommerce order to **Refunded** in WooCommerce, AccessBay revokes its
+licences once, because WooCommerce makes no refund for an order with nothing to pay. An order AccessBay holds no licence
+for is left as it is.
+
 **Refunds and the licence key email.** A refund that takes a licence back, a lost dispute (charged back), voiding or
 revoking ends that licence, and from then on its key is never emailed: not in a licence key email that is still
 waiting to go out, not in an automatic retry, and not when you **Resend** the email from AccessBay > Email log. If the
@@ -72,14 +79,14 @@ long on a busy database: after a few seconds it leaves the order to the backgrou
 every 3 minutes. An order cancelled, refunded or failed in WooCommerce is left to the background jobs. This is the same in
 AccessBay Free and with AccessBay Pro.
 
-**While the key is made,** the thank-you page shows a calm state in a polite live region (focus is never moved). Until the shop has answered, and while its answer cannot be fetched, it says only "Checking your order…", because the page also opens for orders that are not paid yet (bank transfer, cheque). Once the shop says the order is paid it reads "Payment received. Thank you!", "Creating your licence key, this usually takes a few seconds." and "We'll also email it to you.", with a slowly pulsing bar that stays still for visitors who prefer less motion; an order waiting for payment shows its own "waiting for payment confirmation" note instead. After 30 seconds it says "Still working. You can close this page: the key will be in your email and in My Account › Licences and downloads.", with a link to the account page when one is set.
+**While the key is made,** the thank-you page shows a calm state in a polite live region (focus is never moved). Until the shop has answered, and while its answer cannot be fetched, it says only "Checking your order…", because the page also opens for orders that are not paid yet (bank transfer, cheque). Once the shop says the order is paid it reads "Payment received. Thank you!", "Creating your licence key, this usually takes a few seconds." and "We'll also email it to you.", with a slowly pulsing bar that stays still for visitors who prefer less motion; an order waiting for payment shows its own note instead: "Your licence key will be emailed as soon as your payment is confirmed.". After 30 seconds it says "Still working. You can close this page: the key will be in your email and in My Account › Licences and downloads.", with a link to the account page when one is set.
 
 The thank-you page and the customer portal tell the buyer where the licence email stands, in one of five states: on its way, sent (not confirmed yet), delivered, not delivered, or not sent (the shop's email is still being set up). The address is shown with the middle of the name hidden and the whole domain kept, for example `j***@gmial.com`, so a typo in the domain is easy to spot.
 
 - **Right after paying.** The state appears on the thank-you page only for the buyer who has just paid, within an hour of payment, or who is signed in to the account that owns the order. Anyone else gets the same "not found" answer as for an order that does not exist. While the key is not ready yet, the page says why: waiting for payment, being prepared, cancelled, payment reversed, licence ended, or a delivery problem.
 - **What the thank-you page says.** Beside the keys it reads, by state: "We are emailing your keys to j***@gmial.com. It is on its way."; "We sent your keys to j***@gmial.com. The mail service has not confirmed delivery yet. Nothing arrived? Check spam, and save the keys below."; "We emailed your keys to j***@gmial.com and the mail service reports it delivered."; "We could not deliver the email to j***@gmial.com. Save your keys from this page now; you can also ask for the email again from your account."; and, while the shop's email is still being set up (a test shop), "This shop is still being set up, so it hasn't emailed your keys. They are shown here; save them now." After the first hour the page names no address and claims nothing was sent: "We send licence keys to the email address on the order. Nothing arrived? Check spam, then sign in to your account or ask for a sign-in link."
 - **What the thank-you page says when there is no key to show.** Each case has its own title and text, never a blank section:
-  - *Waiting for payment* (bank transfer, cheque): "waiting for payment confirmation". The page stops checking and keeps
+  - *Waiting for payment* (bank transfer, cheque, or an order in Processing with no payment recorded): "Your licence key will be emailed as soon as your payment is confirmed." The page stops checking and keeps
     this text. When the payment clears, the buyer reloads the page or finds the key in the email and in their account.
   - *Cancelled*, *payment reversed* or *licence ended*: a title that says which, the order number and the support address.
   - *Some licences ended* (for example one line was refunded): the notice says so and the licences that still work are
@@ -106,7 +113,7 @@ The thank-you page and the customer portal tell the buyer where the licence emai
   within the same limits as the "email me a link" form. Buyers logged in to their WooCommerce account are never asked.
 - **In their account.** On the Licences screen of the portal, each order gets one line, for example "Key emailed to j***@gmial.com on 20 Nov, delivered". The other lines read "not confirmed delivered yet", "was not delivered", "is on its way" and "has not been sent: the shop is still being set up".
 - **Email it again.** Next to an order whose email was sent, delivered or has failed, the owner sees an **Email it again** button. It goes to the address the order was first sent to, never to a new one, and says in words what happened: sent again; limited (3 requests per order per hour, with the seconds to wait); or refused, because every licence on the order has ended, the first email is still going out or was stopped by the shop, or the address is on the email suppression list. Only you can lift a suppression, from the email log. Licences that have ended are left out of the email.
-- **Refunds and bank transfers.** WooCommerce's refund email and the buyer's view-order page say that the licence has ended and its key no longer works. For an order on hold, they say the key is emailed once the payment has arrived. These lines appear only on orders that contain an AccessBay product.
+- **Refunds and bank transfers.** WooCommerce's refund email and the buyer's view-order page say that the licence has ended and its key no longer works. For an order on hold, they say the key is emailed once the payment has arrived. These lines appear only on orders for which AccessBay issues, or issued, a licence key.
 
 Free and Pro behave the same: nothing here needs a setting.
 

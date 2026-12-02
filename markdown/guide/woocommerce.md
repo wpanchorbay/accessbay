@@ -104,6 +104,88 @@ The Health row **WooCommerce products managed from AccessBay** says:
 
 See [Health checks](/guide/health-checks/) for how the screen works.
 
+## Test and live orders
+
+An order follows the mode of its payment, not only AccessBay's setting. A test payment gives a test order and test keys.
+A real payment gives a live order and live keys. Bank transfer and payment methods AccessBay does not know follow
+AccessBay's mode, and so does an order with nothing to pay. For such an order, AccessBay adds a notice on the Health
+screen, once for each payment method. AccessBay keeps the first answer, so changing a
+gateway or the setting later does not change an order that is already placed.
+
+When a payment method does say whether a payment is real or a test, AccessBay never guesses. If it cannot
+tell which it was, it issues no key and raises a critical alert. (A real payment through a method AccessBay does not know
+follows AccessBay's mode, so such a payment made in test mode becomes a test order.) Look the payment up in your payment
+provider, add the order custom field
+`accessbay_payment_mode` with the value `live` or `test`, then set the order to Processing and back to Completed.
+AccessBay then uses your value and raises another alert, so you can check it.
+
+Two more cases make AccessBay wait or warn instead of giving a wrong key:
+
+- **A real payment while AccessBay is in test mode.** The buyer gets a live key, and it works once you switch to live.
+- **A real payment and no secret key.** The key waits. Run `wp accessbay keys init`, or `wp accessbay keys restore` if
+  this site had a key before. AccessBay then issues the key by itself. See [Health checks](/guide/health-checks/).
+
+While a key waits, the buyer's order page, thank-you page and WooCommerce order email say "Your licence key is being
+prepared. We will email it to you as soon as it is ready. You do not need to pay again." If AccessBay stopped trying, they
+say "We could not finish preparing your order. Please contact support and quote your order number."
+
+A test order and its licences show in the customer portal only while AccessBay is in test mode, or in their own order
+link. The email for an order follows that order's mode: a test order's email stays held after you go live, and a live
+order's email is sent while AccessBay is still in test mode. In that case the key does not work yet, and the email and
+the portal say "Your licence key will start working shortly. You do not need to do anything."
+
+### Switching mode
+
+Before it switches, AccessBay checks your product connections. If some WooCommerce products are connected in only one
+mode, it lists each product and says what an order paid in the other mode would get: the product's price and licence
+terms, or no licence key. You then choose to **copy** the missing connections into the other mode, or **skip** them. A
+copy never replaces a connection that exists, and it leaves out products deleted from the shop. It runs the same checks
+as connecting a product by hand. If one connection fails them, nothing is copied, the mode is not switched, and AccessBay
+lists each product with the reason. If a copy fails or meets another change, send the same request again.
+
+## Orders paid offline
+
+A bank transfer or cheque order waits on hold until you confirm the money. A key goes out only when WooCommerce has
+recorded a payment on the order. By default that happens when you set the order to **Completed**.
+
+To send keys sooner, open **Settings > General** and change **Send licence keys for orders paid offline**:
+
+- **When the order is Completed** (the default). Only Completed sends the key.
+- **When a staff member marks it Processing or Completed.** When a staff member who can edit shop orders moves an order
+  to Processing, AccessBay treats the payment as confirmed and the key goes out. It does not count when the staff member
+  is the order's own buyer, when a background job or a checkout moves the order, or when the order is already in
+  Processing. Set those to Completed. A status change that an app or a payment plugin makes under a staff login also
+  counts.
+
+An order that also has a product WooCommerce says needs processing, such as a physical one, is different: WooCommerce
+records its payment when you move it from on hold to Processing, so its key goes out then under either choice. Leave such
+an order on hold until you have the money.
+
+Cash on delivery always waits for Completed, whichever you choose. Choose the Processing option only if you check the
+money before you move an order to Processing. A card payment that is authorised but not captured has no payment recorded
+either, so do not move it to Processing before you capture it.
+
+An order of AccessBay products that reaches Processing with no payment recorded gets a note on the order: "No licence
+key sent: no payment recorded. Mark the order Completed when it is paid." The buyer's thank-you page says "Your licence
+key will be emailed as soon as your payment is confirmed." AccessBay also raises an alert, once for each payment method
+and never for cash on delivery. See
+[An order in Processing sent no licence key](/guide/troubleshooting/#an-order-in-processing-sent-no-licence-key).
+
+## Orders with other products
+
+An order with an AccessBay product completes by itself when every other line is a product WooCommerce says needs no
+processing, such as a downloadable virtual product. A line that needs shipping keeps the order in Processing, and so does
+a line whose product License Server issues keys for. A mixed order that a staff member moves to Processing by hand stays
+in Processing.
+
+## Orders you change after payment
+
+AccessBay makes keys for the lines it recorded when the order was paid. If you add a product to the order, or raise a
+quantity, after that, AccessBay makes no key for the addition and will not. It raises an alert once for each added
+licence product and each raised quantity (an added line that is not a licence product is only logged). Issue the extra
+keys by hand. Refunds and disputes on the order still work. See
+[A product added to a paid order has no licence key](/guide/troubleshooting/#a-product-added-to-a-paid-order-has-no-licence-key).
+
 ## If you used License Server before
 
 The License Server plugin issues its own key when a WooCommerce order is completed, for each product or variation
@@ -159,6 +241,10 @@ AccessBay key, the thank-you page says where to find licence keys, as for any or
 a key for the order from License Server, or from the system you sold with before. If they don't, issue one by hand in
 License Server, or in AccessBay with `wp accessbay licenses issue --customer=<id> --price=<id>` (see
 [WP-CLI](/guide/wp-cli/)). Retry never issues it: the refusal is permanent.
+
+**Your customers' account menu.** While License Server's keys are not all imported into AccessBay, the buyer's My
+Account page shows two tabs: **Licences and downloads** (AccessBay) and **Older licences** (License Server's own). Once
+every key is verified as imported, the Older licences tab is hidden. Until then no buyer loses sight of a key.
 
 ## Hand over a product you connected by hand
 

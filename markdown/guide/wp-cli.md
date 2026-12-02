@@ -203,3 +203,27 @@ critical. `--cached` prints the stored results without running anything, and `--
 - `wp accessbay proxies show` prints the Cloudflare address ranges AccessBay uses, and their date.
 - `wp accessbay proxies refresh` fetches Cloudflare's current ranges and stores them. An empty or malformed answer is
   refused and the previous list stays. Nothing refreshes the list automatically.
+
+## Import from an older licence system
+
+`wp accessbay bridge import <bridge>` copies the licences and activations of an older licence system into AccessBay.
+`<bridge>` is the id of the connector for that system. There is no screen or REST route for it.
+
+- `--dry-run` writes nothing and prints the report the import would give. `--format` is `table` (the default) or `json`.
+- A real run works in live mode only. In test mode it stops before it reads or changes anything. A dry run works in both
+  modes.
+- You can run it again after an interruption, or when the old system has new licences. A licence already imported is
+  left as it is. Keys are kept exactly as the old system holds them, and the report lists them as waiting for rotation.
+- A licence whose WooCommerce order has the status Refunded is imported as revoked. It is never usable, and its child
+  keys are revoked with it. A partial refund changes nothing. A licence refunded after its import is revoked by the next
+  run. The report counts the revoked licences (on a dry run, how many would be).
+- A refunded licence that belongs to a family is left as it is when the refund of every key in the family is not
+  confirmed. The report names it with the reason `child_not_refunded` or `parent_refunded`, and says that the key may
+  still work. `child_not_imported` means a child key is not imported yet: the licence stays unusable and is revoked once
+  the child is imported. Decide these by hand, then run the import again.
+- A licence whose order is missing or in the trash is held back, and so is a licence the connector cannot hand over.
+  The report says why. Fix it in the old system, then run the import again.
+
+AccessBay hides License Server's tab on the WooCommerce My Account page only after a real run finishes with no problem
+left in the report and every old key is checked as held by AccessBay. A run that stops early, or a run that leaves
+anything out, leaves the tab in place as **Older licences**.

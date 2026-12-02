@@ -88,6 +88,12 @@ The search box finds a licence by the last four characters of its key, or by the
 pasted key is looked up and never saved or shown back. The search also finds licences by the start of a
 customer's email, first or last name, full name or company (the 500 newest matching customers at most).
 
+## Test licences in the customer portal
+
+A licence made by a test order is marked **Test**. A customer's portal lists live licences always. It lists test licences only while AccessBay is in test mode, or in the order link of that test order itself, where they carry a "Test" label. Downloads, key reveal, split and merge, and "Email it again" follow the same rule. Once the store is live, a customer can no longer see or use a test licence from their account.
+
+A live licence can exist while the store is still in test mode, for example when a buyer paid with real money. Such a licence does not work until you switch to live mode. The portal says so beside it: "Your licence key will start working shortly. You do not need to do anything." The licence email says the same. In the portal's REST answer the licence carries `starts_later: true`.
+
 ## History
 
 Each licence has a **History** list on its screen, newest first. Besides issuing, extending, site changes and notes, it shows two kinds of event that the licence's sites cause on their own:

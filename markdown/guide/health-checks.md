@@ -268,7 +268,9 @@ Looks at paid WooCommerce orders from the last 30 days. It runs every hour.
   product or variation that has no AccessBay price. A product with no connection got no licence key. A variation with
   no connection of its own got the price and licence terms of its parent product. Connect each one, then fix the
   orders that were already paid. The AccessBay alerts list them. The step **Open WooCommerce products** takes you to
-  the products list.
+  the products list. When a product is connected in the other mode only (for example it was connected in test mode
+  and the order was paid in live mode), the message adds "Connected in the other mode only" and names it, unless it was deleted from WooCommerce. Connect it
+  in the mode the order was paid in. Switching mode in Settings can copy the connections for you, but only for orders placed after the copy: orders AccessBay has already recorded keep their mode and price, and an order placed or paid before the copy that AccessBay has not processed yet gets an alert and no licence key, even if it is paid later. Pause sales and let pending orders finish before you switch.
 
 ### WooCommerce products managed from AccessBay
 
@@ -346,21 +348,46 @@ A critical alert is one of these:
 - A paid WooCommerce order has no AccessBay fulfilment after two hours, or its key email was not sent (see below).
 - A fulfilment is still waiting after its retries, or it failed.
 - A partial refund left the buyer's access live, or a paid line has no price mapped to a product.
+- A real payment arrived while AccessBay is in test mode. The buyer gets a live licence key, but it does not work until
+  you switch AccessBay to live.
+- A real payment arrived and AccessBay has no secret key, so the licence waits. Run `wp accessbay keys init`. AccessBay
+  raises this once per order and keeps trying for 30 days after the payment.
+- AccessBay stopped trying after those 30 days, so the buyer still has no licence key. Run `wp accessbay keys init`, or
+  `wp accessbay keys restore` if this site had a key before. Then change the order's status to Processing and back to
+  Completed: AccessBay issues the licence.
+- AccessBay could not record whether a payment was real or a test, so it issued no licence key. Look the payment up in
+  your payment provider, add the custom field `accessbay_payment_mode` to the order with the value `live` or `test`, then
+  change the order's status to Processing and back to Completed. The alert comes again if the field says anything else.
+- AccessBay used that custom field to decide whether a payment was real or a test. If you did not set the field, look the
+  payment up, and revoke the licence key if the field is wrong.
+- A paid product is connected in the other mode only (test or live), so no licence key was issued. Connect it in the
+  order's mode, then issue that buyer's key by hand.
 - A buyer's email failed, was refused (the address is blocked or bounced), is held because its recipient is not on the
   staging email addresses of a site that is not production, or has waited in the queue for more than 30 minutes. An
-  email held because the site is in test mode raises its alert at most once a day.
+  email held because its order is a test order raises its alert at most once a day.
 
-An alert is **open** for 24 hours after it was last raised, or until you clear it. It names its order numbers (never a
+These WooCommerce alerts are notices. The Health screen lists them until you clear them. They do not fail the health ping,
+send email or show the red banner:
+
+- An order paid with a payment method that does not say whether a payment is real or a test (or with nothing to pay)
+  followed AccessBay's mode. Check that the payment arrived.
+- An order is in Processing with no payment recorded, so no key was sent. Set it to Completed when it is paid. AccessBay
+  raises this once for each payment method, never for cash on delivery. See
+  [Orders paid offline](/guide/woocommerce/#orders-paid-offline).
+- A product was added to an order after it was paid, or a quantity was raised, so the addition has no key. Issue it by
+  hand.
+
+A critical alert is **open** for 24 hours after it was last raised, or until you clear it. An alert names its order numbers (never a
 customer's name or email), how many times it happened, and when it first and last happened. Clear one once you have dealt
 with it: it then stops counting for the health ping and for the emails below at once, and opens again if the problem
 happens again.
 
 ### Where you see open alerts
 
-- **On the Health screen.** An **Open alerts** card above the checks lists each open alert in words (for example "Making
+- **On the Health screen.** An **Open alerts** card above the checks lists each open alert and notice in words (for example "Making
   the licence key for a paid order failed"), how many times it happened, when it first and last happened (in your
   browser's time zone), and its order numbers. Each order number opens the Orders list searched for that number.
-  **Clear** closes one alert. The card is not there while no alert is open.
+  **Clear** closes one alert. The card is not there while nothing is open.
 - **On every AccessBay screen.** While a critical alert is open, a red banner at the top says so and links to Health.
   One open alert is named in the banner; more than one is counted. It is announced to a screen reader as a status
   message. Only people who can manage AccessBay settings see it, in AccessBay Free and AccessBay Pro alike.
@@ -372,7 +399,9 @@ happens again.
 **What the key-email check looks at.** Once a day AccessBay compares the WooCommerce orders paid in the last two days
 with its own. A fulfilled order counts as delivered only when its key email was accepted by a provider, or was held by
 the send guard on a site that is not production. A key email that is still queued, failed, bounced, held for another
-reason or dead-lettered after the two-hour grace, or never queued at all, raises the alert and names that status.
+reason or dead-lettered after the two-hour grace, or never queued at all, raises the alert and names that status. For the orders it
+looks at (paid in the last two days, and more than two hours ago), the same check makes AccessBay try again to issue a
+missing key.
 
 **Queued too long and held emails** are checked when the health ping runs and on every AccessBay admin screen, not only
 from the background task runner, so a stopped queue is still found.

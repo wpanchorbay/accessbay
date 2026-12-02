@@ -48,6 +48,32 @@ test mode, and keep `'mode' => 'live'` (the default) for the release you ship. S
 
 **What to do.** Select **Finish update** and send the same zip again. AccessBay sees that the file is already the stored one, changes nothing else and writes the files. From the command line, run the same `wp accessbay releases replace` command with the same zip, or run `wp accessbay releases repoint <product-id>`. Then run `wp accessbay health` and check that **File storage** and **Release signing** are good. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
 
+## An order in Processing sent no licence key
+
+**What you see.** A WooCommerce order is in Processing, and its notes say "No licence key sent: no payment recorded. Mark the order Completed when it is paid."
+
+**Why.** WooCommerce has no paid date for the order, so AccessBay does not treat it as paid. This is common with bank transfer, cheque and cash on delivery.
+
+**What to do.** When the money has arrived, set the order to **Completed**. WooCommerce then records the payment and AccessBay sends the key.
+
+If your staff confirm bank transfers by moving the order to Processing, you can change **Settings > General > Send licence keys for orders paid offline** so that this move sends the key. Cash on delivery always waits for Completed, and so does an order whose buyer is the staff member who moves it. See [Orders paid offline](/guide/woocommerce/#orders-paid-offline).
+
+## A product added to a paid order has no licence key
+
+**What you see.** You added a product to an order that was already paid, or raised a quantity, and AccessBay shows an alert about it.
+
+**Why.** AccessBay makes keys for what was on the order when it recorded the order. It makes none for what is added later. Refunds and disputes for the original products still work.
+
+**What to do.** If the buyer should get a key for the addition, issue one by hand.
+
+## An import from an older licence system was refused
+
+**What you see.** `wp accessbay bridge import` stops with "The store is in test mode, so nothing was imported."
+
+**Why.** Old licences are imported in live mode only. A test-mode run is refused before anything is read or changed.
+
+**What to do.** Switch the store to live mode and run the import again. A dry run (`--dry-run`) works in both modes. See [Import from an older licence system](/guide/wp-cli/#import-from-an-older-licence-system).
+
 ## Find out who changed something
 
 **What you see.** A licence, order, product or setting changed, and you want to know who changed it, when, and how.

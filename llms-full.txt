@@ -209,6 +209,20 @@ This page lists what changed in each release of AccessBay and the AccessBay SDK,
 ## AccessBay 1.0.0
 
 - First public release.
+- You can revoke access on a paid WooCommerce order with a total of 0, such as a free product or a fully discounted cart. Repeating the revoke changes nothing. An order that is not paid yet, and a free manual or imported order, cannot be revoked this way.
+- Licences and orders in the REST API carry a `mode` field, `live` or `test`. The customer portal lists test licences and test orders only while AccessBay is in test mode, or in the order link of that test order. A buyer email follows the mode of its own order: a test order's email stays held after you go live, and a live order's email is not held by a store still in test mode.
+- Switching between test and live mode now asks what to do with WooCommerce products connected in only one mode: copy the connections to the other mode, or skip them. A copy never overwrites an existing connection and ignores products deleted from the shop. A variation sold at its product's price keeps that price in the other mode. A copy runs the same checks as connecting by hand and, if any connection fails them, refuses the whole copy and lists the reasons. In the REST API, the settings update takes `mapping_gaps` (`copy` or `skip`) and answers 409 with `accessbay_mode_switch_mapping_gaps`, `accessbay_mode_switch_copy_refused` or `accessbay_mode_switch_copy_failed`.
+- A WooCommerce order follows the mode of its payment, not AccessBay's setting: a test payment gives a test order and a real payment a live one. Bank transfer, unknown payment methods and orders with nothing to pay follow AccessBay's mode. The first answer is kept, so changing a gateway or the setting later does not change an order.
+- On the WooCommerce My Account page, License Server's tab is named **Older licences** until every old key is verified as imported into AccessBay. Then the tab is hidden. AccessBay's **Licences and downloads** tab is always shown.
+- When a payment method says whether a payment is real or a test, AccessBay never guesses. If it cannot tell which it was, it issues no key and raises an alert. Set the order custom field `accessbay_payment_mode` to `live` or `test`, then move the order to Processing and back to Completed. Unknown and offline payment methods follow AccessBay's mode and leave a notice on the Health screen. A real payment with no secret key waits, with an alert, until you run `wp accessbay keys init`.
+- Before it switches the store mode, AccessBay lists the products connected in only one mode and what an order paid in the other mode would get for each one.
+- A buyer's email and the portal follow the mode of the order. A live key bought while the store is still in test mode says "Your licence key will start working shortly. You do not need to do anything." in the email and the portal, and the portal's REST answer carries `starts_later`.
+- A WooCommerce order with an AccessBay product now completes by itself when every other line needs no processing, such as a downloadable virtual product.
+- A free WooCommerce order set to Refunded loses its access, once.
+- Orders changed after payment: a product added, or a quantity raised, gets no key and raises an alert, so you can issue one by hand. Refunds and disputes on such an order work. The Health screen lists these notices until you clear them.
+- An order in Processing with no payment recorded gets an order note. A notice on the Health screen comes once for each payment method, never for cash on delivery. The buyer's thank-you page says "Your licence key will be emailed as soon as your payment is confirmed."
+- New setting **Send licence keys for orders paid offline** (`woo_offline_paid_status`). The default, Completed, sends the key at Completed, except for an order that also has a product needing processing, such as a physical one: it sends the key at Processing under either choice. Processing also sends it when a staff member moves the order there. Cash on delivery always waits for Completed, and an order's own buyer never confirms it.
+- `wp accessbay bridge import` runs only in live mode (a dry run works in both). A licence whose WooCommerce order was refunded is imported as revoked, and the report names a refunded licence family it left as it is. License Server's tab is hidden only after every old key is verified as imported.
 - The **Releases** tab shows each release's SHA-256, shortened, with a **Copy SHA-256** button that copies the whole hash, so you can check an upload. The releases REST answers carry `sha256`.
 - **Replace file of 1.4.0** on a release swaps in a corrected zip of the same version, in the Releases tab, with `wp accessbay releases replace` and through the REST API. AccessBay checks its records first: if they show no sign that the version was used, the file is replaced; if they do, you publish a higher version, or a site administrator forces it with a reason and their password. Sites that already installed the version get no update offer. The old file is kept, and `accessbay/release/replaced` fires. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
 - **Manage from AccessBay** explains why it refuses a product that varies by two or more options: a managed product uses one option, called "Plan". Keep the product connected by hand, which works as before, or rebuild it with one option.
@@ -2453,7 +2467,7 @@ order numbers:
 - its address was **refused** because it is blocked or has bounced;
 - it is **held** because its recipient is not on the staging email addresses of a site that is not production;
 - it has **waited in the queue for more than 30 minutes**;
-- it is **held because the site is in test mode** (this alert is raised at most once a day).
+- it is **held because the order is a test order** (this alert is raised at most once a day).
 
 The daily comparison with WooCommerce checks too: a fulfilled order whose key email was not sent, was still queued,
 failed or was held after two hours raises an alert with that status.
@@ -2478,7 +2492,7 @@ The licence email is the one a buyer waits for, so its state is shown to them. F
 | Not delivered | Bounced, failed, suppressed, or accepted and then reported bounced or as spam |
 | Not sent | Held or cancelled, for example while the shop's email is still being set up |
 
-**Held in test mode.** When AccessBay is in test mode (or the site is not a production site), the licence email is held, not sent, to every address except administrators and the test email list. Only someone who manages the store (WooCommerce or AccessBay administrator) sees a note about it on the thank-you page: it says the licence email to that address was held because the store is in test mode, that WooCommerce's own order emails are separate and still go out, and that you can switch to live mode or add the address to the test email list. This is decided for each request, never from the page's cached HTML. A buyer never sees test mode: the answers the thank-you page and the portal fetch for a buyer carry neither the "held" flag nor the masked address of such an email, so the thank-you page says only where licence keys are sent and the portal says no licence email has been sent for the order. The text never contains a key. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
+**Held in test mode.** The email follows the mode of its order, not the mode the store is in now. The licence email of a test order is held, and stays held after you switch to live mode, so a test order never mails a buyer; the email of a live order is sent even while AccessBay is still in test mode. On a site that is not a production site, every email is held. Held mail goes only to administrators and the test email list. Only someone who manages the store (WooCommerce or AccessBay administrator) sees a note about it on the thank-you page: it says the licence email to that address was held because the order is a test order, that WooCommerce's own order emails are separate and still go out, and that you can add the address to the test email list to send it. Switching to live mode does not release it. This is decided for each request, never from the page's cached HTML. A buyer never sees test mode: the answers the thank-you page and the portal fetch for a buyer carry neither the "held" flag nor the masked address of such an email, so the thank-you page says only where licence keys are sent and the portal says no licence email has been sent for the order. The text never contains a key. An email with no order (for example a customer portal link) follows the store's mode. If AccessBay cannot read the mode of an email's order, it holds the email instead of guessing, raises a buyer-email alert, and you can retry it from its page. A live store shows no such line; a held email with another reason keeps the generic "Not sent" line.
 
 **When another plugin sends your email.** If a mail plugin replaces WordPress's `wp_mail()` or hooks `pre_wp_mail`, the All site email tab cannot see that email. On such a site the tab shows a notice above the table, even when older entries are listed, and points to the AccessBay email tab, where AccessBay's own emails are still listed. The notice is hidden while a search or filter is on, so a filter with no results shows the normal "no matches" message. A `pre_wp_mail` hook counts only when a function other than WordPress core's is attached to it.
 
@@ -2570,7 +2584,7 @@ for, is still sent, because it is still the buyer's key.
 
 This works the same in AccessBay Free and with AccessBay Pro, and there is nothing to set up.
 
-**Held emails.** A held email has not been tried yet. The list shows the reason under its status, for example "Held: test mode or not a live site", and the email's page has a "Why this email is held" box with what to do. When AccessBay is in test mode, a notice at the top of the AccessBay email tab says "AccessBay is in test mode": emails to customers are held, and switching to live mode sends them.
+**Held emails.** A held email has not been tried yet. The list shows the reason under its status, for example "Held: test mode or not a live site", and the email's page has a "Why this email is held" box with what to do. When AccessBay is in test mode, a notice at the top of the AccessBay email tab says "AccessBay is in test mode": emails with no order, and emails of test orders, are held. Switching to live mode releases the first kind; a test order's email stays held.
 
 ### Filtering the logs
 
@@ -3196,7 +3210,9 @@ Looks at paid WooCommerce orders from the last 30 days. It runs every hour.
   product or variation that has no AccessBay price. A product with no connection got no licence key. A variation with
   no connection of its own got the price and licence terms of its parent product. Connect each one, then fix the
   orders that were already paid. The AccessBay alerts list them. The step **Open WooCommerce products** takes you to
-  the products list.
+  the products list. When a product is connected in the other mode only (for example it was connected in test mode
+  and the order was paid in live mode), the message adds "Connected in the other mode only" and names it, unless it was deleted from WooCommerce. Connect it
+  in the mode the order was paid in. Switching mode in Settings can copy the connections for you, but only for orders placed after the copy: orders AccessBay has already recorded keep their mode and price, and an order placed or paid before the copy that AccessBay has not processed yet gets an alert and no licence key, even if it is paid later. Pause sales and let pending orders finish before you switch.
 
 ### WooCommerce products managed from AccessBay
 
@@ -3274,21 +3290,46 @@ A critical alert is one of these:
 - A paid WooCommerce order has no AccessBay fulfilment after two hours, or its key email was not sent (see below).
 - A fulfilment is still waiting after its retries, or it failed.
 - A partial refund left the buyer's access live, or a paid line has no price mapped to a product.
+- A real payment arrived while AccessBay is in test mode. The buyer gets a live licence key, but it does not work until
+  you switch AccessBay to live.
+- A real payment arrived and AccessBay has no secret key, so the licence waits. Run `wp accessbay keys init`. AccessBay
+  raises this once per order and keeps trying for 30 days after the payment.
+- AccessBay stopped trying after those 30 days, so the buyer still has no licence key. Run `wp accessbay keys init`, or
+  `wp accessbay keys restore` if this site had a key before. Then change the order's status to Processing and back to
+  Completed: AccessBay issues the licence.
+- AccessBay could not record whether a payment was real or a test, so it issued no licence key. Look the payment up in
+  your payment provider, add the custom field `accessbay_payment_mode` to the order with the value `live` or `test`, then
+  change the order's status to Processing and back to Completed. The alert comes again if the field says anything else.
+- AccessBay used that custom field to decide whether a payment was real or a test. If you did not set the field, look the
+  payment up, and revoke the licence key if the field is wrong.
+- A paid product is connected in the other mode only (test or live), so no licence key was issued. Connect it in the
+  order's mode, then issue that buyer's key by hand.
 - A buyer's email failed, was refused (the address is blocked or bounced), is held because its recipient is not on the
   staging email addresses of a site that is not production, or has waited in the queue for more than 30 minutes. An
-  email held because the site is in test mode raises its alert at most once a day.
+  email held because its order is a test order raises its alert at most once a day.
 
-An alert is **open** for 24 hours after it was last raised, or until you clear it. It names its order numbers (never a
+These WooCommerce alerts are notices. The Health screen lists them until you clear them. They do not fail the health ping,
+send email or show the red banner:
+
+- An order paid with a payment method that does not say whether a payment is real or a test (or with nothing to pay)
+  followed AccessBay's mode. Check that the payment arrived.
+- An order is in Processing with no payment recorded, so no key was sent. Set it to Completed when it is paid. AccessBay
+  raises this once for each payment method, never for cash on delivery. See
+  [Orders paid offline](/guide/woocommerce/#orders-paid-offline).
+- A product was added to an order after it was paid, or a quantity was raised, so the addition has no key. Issue it by
+  hand.
+
+A critical alert is **open** for 24 hours after it was last raised, or until you clear it. An alert names its order numbers (never a
 customer's name or email), how many times it happened, and when it first and last happened. Clear one once you have dealt
 with it: it then stops counting for the health ping and for the emails below at once, and opens again if the problem
 happens again.
 
 ### Where you see open alerts
 
-- **On the Health screen.** An **Open alerts** card above the checks lists each open alert in words (for example "Making
+- **On the Health screen.** An **Open alerts** card above the checks lists each open alert and notice in words (for example "Making
   the licence key for a paid order failed"), how many times it happened, when it first and last happened (in your
   browser's time zone), and its order numbers. Each order number opens the Orders list searched for that number.
-  **Clear** closes one alert. The card is not there while no alert is open.
+  **Clear** closes one alert. The card is not there while nothing is open.
 - **On every AccessBay screen.** While a critical alert is open, a red banner at the top says so and links to Health.
   One open alert is named in the banner; more than one is counted. It is announced to a screen reader as a status
   message. Only people who can manage AccessBay settings see it, in AccessBay Free and AccessBay Pro alike.
@@ -3300,7 +3341,9 @@ happens again.
 **What the key-email check looks at.** Once a day AccessBay compares the WooCommerce orders paid in the last two days
 with its own. A fulfilled order counts as delivered only when its key email was accepted by a provider, or was held by
 the send guard on a site that is not production. A key email that is still queued, failed, bounced, held for another
-reason or dead-lettered after the two-hour grace, or never queued at all, raises the alert and names that status.
+reason or dead-lettered after the two-hour grace, or never queued at all, raises the alert and names that status. For the orders it
+looks at (paid in the last two days, and more than two hours ago), the same check makes AccessBay try again to issue a
+missing key.
 
 **Queued too long and held emails** are checked when the health ping runs and on every AccessBay admin screen, not only
 from the background task runner, so a stopped queue is still found.
@@ -3831,6 +3874,12 @@ The search box finds a licence by the last four characters of its key, or by the
 pasted key is looked up and never saved or shown back. The search also finds licences by the start of a
 customer's email, first or last name, full name or company (the 500 newest matching customers at most).
 
+## Test licences in the customer portal
+
+A licence made by a test order is marked **Test**. A customer's portal lists live licences always. It lists test licences only while AccessBay is in test mode, or in the order link of that test order itself, where they carry a "Test" label. Downloads, key reveal, split and merge, and "Email it again" follow the same rule. Once the store is live, a customer can no longer see or use a test licence from their account.
+
+A live licence can exist while the store is still in test mode, for example when a buyer paid with real money. Such a licence does not work until you switch to live mode. The portal says so beside it: "Your licence key will start working shortly. You do not need to do anything." The licence email says the same. In the portal's REST answer the licence carries `starts_later: true`.
+
 ## History
 
 Each licence has a **History** list on its screen, newest first. Besides issuing, extending, site changes and notes, it shows two kinds of event that the licence's sites cause on their own:
@@ -4085,6 +4134,13 @@ not change it.
   (see [If you used License Server before](/guide/woocommerce/#if-you-used-license-server-before)). **Retry** on such
   an order is refused with that reason and the WP-CLI command for issuing a licence by hand.
 
+**Revoking access on a free order.** A WooCommerce order with a total of 0 (a free product or a fully discounted cart)
+has no charge, but you can still revoke its licences. Once the order is paid, the same **Revoke access** action takes
+the licences back, and repeating it changes nothing. An order that is not paid yet cannot be revoked, and neither can a
+free manual or imported order. If you set a free WooCommerce order to **Refunded** in WooCommerce, AccessBay revokes its
+licences once, because WooCommerce makes no refund for an order with nothing to pay. An order AccessBay holds no licence
+for is left as it is.
+
 **Refunds and the licence key email.** A refund that takes a licence back, a lost dispute (charged back), voiding or
 revoking ends that licence, and from then on its key is never emailed: not in a licence key email that is still
 waiting to go out, not in an automatic retry, and not when you **Resend** the email from AccessBay > Email log. If the
@@ -4112,14 +4168,14 @@ long on a busy database: after a few seconds it leaves the order to the backgrou
 every 3 minutes. An order cancelled, refunded or failed in WooCommerce is left to the background jobs. This is the same in
 AccessBay Free and with AccessBay Pro.
 
-**While the key is made,** the thank-you page shows a calm state in a polite live region (focus is never moved). Until the shop has answered, and while its answer cannot be fetched, it says only "Checking your order…", because the page also opens for orders that are not paid yet (bank transfer, cheque). Once the shop says the order is paid it reads "Payment received. Thank you!", "Creating your licence key, this usually takes a few seconds." and "We'll also email it to you.", with a slowly pulsing bar that stays still for visitors who prefer less motion; an order waiting for payment shows its own "waiting for payment confirmation" note instead. After 30 seconds it says "Still working. You can close this page: the key will be in your email and in My Account › Licences and downloads.", with a link to the account page when one is set.
+**While the key is made,** the thank-you page shows a calm state in a polite live region (focus is never moved). Until the shop has answered, and while its answer cannot be fetched, it says only "Checking your order…", because the page also opens for orders that are not paid yet (bank transfer, cheque). Once the shop says the order is paid it reads "Payment received. Thank you!", "Creating your licence key, this usually takes a few seconds." and "We'll also email it to you.", with a slowly pulsing bar that stays still for visitors who prefer less motion; an order waiting for payment shows its own note instead: "Your licence key will be emailed as soon as your payment is confirmed.". After 30 seconds it says "Still working. You can close this page: the key will be in your email and in My Account › Licences and downloads.", with a link to the account page when one is set.
 
 The thank-you page and the customer portal tell the buyer where the licence email stands, in one of five states: on its way, sent (not confirmed yet), delivered, not delivered, or not sent (the shop's email is still being set up). The address is shown with the middle of the name hidden and the whole domain kept, for example `j***@gmial.com`, so a typo in the domain is easy to spot.
 
 - **Right after paying.** The state appears on the thank-you page only for the buyer who has just paid, within an hour of payment, or who is signed in to the account that owns the order. Anyone else gets the same "not found" answer as for an order that does not exist. While the key is not ready yet, the page says why: waiting for payment, being prepared, cancelled, payment reversed, licence ended, or a delivery problem.
 - **What the thank-you page says.** Beside the keys it reads, by state: "We are emailing your keys to j***@gmial.com. It is on its way."; "We sent your keys to j***@gmial.com. The mail service has not confirmed delivery yet. Nothing arrived? Check spam, and save the keys below."; "We emailed your keys to j***@gmial.com and the mail service reports it delivered."; "We could not deliver the email to j***@gmial.com. Save your keys from this page now; you can also ask for the email again from your account."; and, while the shop's email is still being set up (a test shop), "This shop is still being set up, so it hasn't emailed your keys. They are shown here; save them now." After the first hour the page names no address and claims nothing was sent: "We send licence keys to the email address on the order. Nothing arrived? Check spam, then sign in to your account or ask for a sign-in link."
 - **What the thank-you page says when there is no key to show.** Each case has its own title and text, never a blank section:
-  - *Waiting for payment* (bank transfer, cheque): "waiting for payment confirmation". The page stops checking and keeps
+  - *Waiting for payment* (bank transfer, cheque, or an order in Processing with no payment recorded): "Your licence key will be emailed as soon as your payment is confirmed." The page stops checking and keeps
     this text. When the payment clears, the buyer reloads the page or finds the key in the email and in their account.
   - *Cancelled*, *payment reversed* or *licence ended*: a title that says which, the order number and the support address.
   - *Some licences ended* (for example one line was refunded): the notice says so and the licences that still work are
@@ -4146,7 +4202,7 @@ The thank-you page and the customer portal tell the buyer where the licence emai
   within the same limits as the "email me a link" form. Buyers logged in to their WooCommerce account are never asked.
 - **In their account.** On the Licences screen of the portal, each order gets one line, for example "Key emailed to j***@gmial.com on 20 Nov, delivered". The other lines read "not confirmed delivered yet", "was not delivered", "is on its way" and "has not been sent: the shop is still being set up".
 - **Email it again.** Next to an order whose email was sent, delivered or has failed, the owner sees an **Email it again** button. It goes to the address the order was first sent to, never to a new one, and says in words what happened: sent again; limited (3 requests per order per hour, with the seconds to wait); or refused, because every licence on the order has ended, the first email is still going out or was stopped by the shop, or the address is on the email suppression list. Only you can lift a suppression, from the email log. Licences that have ended are left out of the email.
-- **Refunds and bank transfers.** WooCommerce's refund email and the buyer's view-order page say that the licence has ended and its key no longer works. For an order on hold, they say the key is emailed once the payment has arrived. These lines appear only on orders that contain an AccessBay product.
+- **Refunds and bank transfers.** WooCommerce's refund email and the buyer's view-order page say that the licence has ended and its key no longer works. For an order on hold, they say the key is emailed once the payment has arrived. These lines appear only on orders for which AccessBay issues, or issued, a licence key.
 
 Free and Pro behave the same: nothing here needs a setting.
 
@@ -4208,9 +4264,10 @@ setting, [search for it](/guide/finding-things/#settings-in-the-results).
 
 | Section | Setting | What it does |
 |---|---|---|
-| General | Mode | Test marks new orders and licences as test ones, so they stay apart from real ones. Live is for real customers. Switching from live to test while live sites are activated asks you to confirm first: in test mode the licence server does not recognise live sites, so they stop validating until you switch back. |
+| General | Mode | Test marks new orders and licences as test ones, so they stay apart from real ones. Live is for real customers. Switching from live to test while live sites are activated asks you to confirm first: in test mode the licence server does not recognise live sites, so they stop validating until you switch back. Switching either way also asks what to do with WooCommerce products you connected by hand in this mode but not in the other: **Copy** adds their connections to the other mode. Nothing already there is changed, and the copy is recorded in the activity log. Each connection must pass the same checks as one you make by hand (for example it cannot be downloadable, and its price must be on sale). If any fails, nothing is copied or switched, and the dialog names each product and the reason, so you can fix it or choose Skip. A variation keeps its own price in the copy, even when its product sells a different one. Products deleted from WooCommerce are left out. **Skip** copies nothing: a product with no connection in the other mode gets no licence key there, and a variation with none of its own is sold at its product's price if its product is connected there (except a product managed from AccessBay, where the variation gets no licence key). Orders AccessBay has already recorded keep their mode and price. An order placed or paid before the copy that AccessBay has not processed yet gets an alert and no licence key, even if it is paid later, so pause sales and let pending orders finish first. Without WooCommerce active, leftover connections never block the switch. **Cancel** changes nothing. |
 | General | New order origin | Where new orders start. In this release orders come from WooCommerce, so leave it on WooCommerce. Only WooCommerce is offered: there is no checkout built into AccessBay yet, and a later release adds the other choices. See [Known limits](/guide/known-limits/). |
 | General | Use AccessBay pricing styles | On by default. On: the [pricing table](/guide/pricing-table/) wears AccessBay's light look, built from your theme's text colour and font. Off: only the layout is added, so your theme and your own CSS style it. A filter in code overrides this. See [Match your theme](/guide/match-your-theme/). |
+| General | Send licence keys for orders paid offline | When a bank transfer or cheque order counts as paid. **When the order is Completed** (the default) sends the key only at Completed (an order that also has a product needing processing, such as a physical one, sends it at Processing under either choice). **When a staff member marks it Processing or Completed** also sends it when a staff member who can edit shop orders moves the order to Processing. Cash on delivery always waits for Completed, an order's own buyer never confirms it, and an order already in Processing needs Completed. In the REST API the setting is `woo_offline_paid_status`, with the values `completed` and `processing`. See [Orders paid offline](/guide/woocommerce/#orders-paid-offline). |
 | General | Archived products | Keep updates: customers with a valid licence keep downloads and updates after you archive a product, until their licence expires. Stop updates: archiving ends downloads and updates for everyone. Archiving always ends new sales. |
 | General | Event retention | How many days AccessBay keeps finished background events before deleting them (1 to 3650). Licences, orders and their history are not affected. |
 | General | Delay warning | Minutes a background task may wait to run before the background-tasks check warns (1 to 59). See [Health checks](/guide/health-checks/). |
@@ -5834,6 +5891,32 @@ test mode, and keep `'mode' => 'live'` (the default) for the release you ship. S
 
 **What to do.** Select **Finish update** and send the same zip again. AccessBay sees that the file is already the stored one, changes nothing else and writes the files. From the command line, run the same `wp accessbay releases replace` command with the same zip, or run `wp accessbay releases repoint <product-id>`. Then run `wp accessbay health` and check that **File storage** and **Release signing** are good. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
 
+## An order in Processing sent no licence key
+
+**What you see.** A WooCommerce order is in Processing, and its notes say "No licence key sent: no payment recorded. Mark the order Completed when it is paid."
+
+**Why.** WooCommerce has no paid date for the order, so AccessBay does not treat it as paid. This is common with bank transfer, cheque and cash on delivery.
+
+**What to do.** When the money has arrived, set the order to **Completed**. WooCommerce then records the payment and AccessBay sends the key.
+
+If your staff confirm bank transfers by moving the order to Processing, you can change **Settings > General > Send licence keys for orders paid offline** so that this move sends the key. Cash on delivery always waits for Completed, and so does an order whose buyer is the staff member who moves it. See [Orders paid offline](/guide/woocommerce/#orders-paid-offline).
+
+## A product added to a paid order has no licence key
+
+**What you see.** You added a product to an order that was already paid, or raised a quantity, and AccessBay shows an alert about it.
+
+**Why.** AccessBay makes keys for what was on the order when it recorded the order. It makes none for what is added later. Refunds and disputes for the original products still work.
+
+**What to do.** If the buyer should get a key for the addition, issue one by hand.
+
+## An import from an older licence system was refused
+
+**What you see.** `wp accessbay bridge import` stops with "The store is in test mode, so nothing was imported."
+
+**Why.** Old licences are imported in live mode only. A test-mode run is refused before anything is read or changed.
+
+**What to do.** Switch the store to live mode and run the import again. A dry run (`--dry-run`) works in both modes. See [Import from an older licence system](/guide/wp-cli/#import-from-an-older-licence-system).
+
 ## Find out who changed something
 
 **What you see.** A licence, order, product or setting changed, and you want to know who changed it, when, and how.
@@ -5958,6 +6041,88 @@ The Health row **WooCommerce products managed from AccessBay** says:
 
 See [Health checks](/guide/health-checks/) for how the screen works.
 
+## Test and live orders
+
+An order follows the mode of its payment, not only AccessBay's setting. A test payment gives a test order and test keys.
+A real payment gives a live order and live keys. Bank transfer and payment methods AccessBay does not know follow
+AccessBay's mode, and so does an order with nothing to pay. For such an order, AccessBay adds a notice on the Health
+screen, once for each payment method. AccessBay keeps the first answer, so changing a
+gateway or the setting later does not change an order that is already placed.
+
+When a payment method does say whether a payment is real or a test, AccessBay never guesses. If it cannot
+tell which it was, it issues no key and raises a critical alert. (A real payment through a method AccessBay does not know
+follows AccessBay's mode, so such a payment made in test mode becomes a test order.) Look the payment up in your payment
+provider, add the order custom field
+`accessbay_payment_mode` with the value `live` or `test`, then set the order to Processing and back to Completed.
+AccessBay then uses your value and raises another alert, so you can check it.
+
+Two more cases make AccessBay wait or warn instead of giving a wrong key:
+
+- **A real payment while AccessBay is in test mode.** The buyer gets a live key, and it works once you switch to live.
+- **A real payment and no secret key.** The key waits. Run `wp accessbay keys init`, or `wp accessbay keys restore` if
+  this site had a key before. AccessBay then issues the key by itself. See [Health checks](/guide/health-checks/).
+
+While a key waits, the buyer's order page, thank-you page and WooCommerce order email say "Your licence key is being
+prepared. We will email it to you as soon as it is ready. You do not need to pay again." If AccessBay stopped trying, they
+say "We could not finish preparing your order. Please contact support and quote your order number."
+
+A test order and its licences show in the customer portal only while AccessBay is in test mode, or in their own order
+link. The email for an order follows that order's mode: a test order's email stays held after you go live, and a live
+order's email is sent while AccessBay is still in test mode. In that case the key does not work yet, and the email and
+the portal say "Your licence key will start working shortly. You do not need to do anything."
+
+### Switching mode
+
+Before it switches, AccessBay checks your product connections. If some WooCommerce products are connected in only one
+mode, it lists each product and says what an order paid in the other mode would get: the product's price and licence
+terms, or no licence key. You then choose to **copy** the missing connections into the other mode, or **skip** them. A
+copy never replaces a connection that exists, and it leaves out products deleted from the shop. It runs the same checks
+as connecting a product by hand. If one connection fails them, nothing is copied, the mode is not switched, and AccessBay
+lists each product with the reason. If a copy fails or meets another change, send the same request again.
+
+## Orders paid offline
+
+A bank transfer or cheque order waits on hold until you confirm the money. A key goes out only when WooCommerce has
+recorded a payment on the order. By default that happens when you set the order to **Completed**.
+
+To send keys sooner, open **Settings > General** and change **Send licence keys for orders paid offline**:
+
+- **When the order is Completed** (the default). Only Completed sends the key.
+- **When a staff member marks it Processing or Completed.** When a staff member who can edit shop orders moves an order
+  to Processing, AccessBay treats the payment as confirmed and the key goes out. It does not count when the staff member
+  is the order's own buyer, when a background job or a checkout moves the order, or when the order is already in
+  Processing. Set those to Completed. A status change that an app or a payment plugin makes under a staff login also
+  counts.
+
+An order that also has a product WooCommerce says needs processing, such as a physical one, is different: WooCommerce
+records its payment when you move it from on hold to Processing, so its key goes out then under either choice. Leave such
+an order on hold until you have the money.
+
+Cash on delivery always waits for Completed, whichever you choose. Choose the Processing option only if you check the
+money before you move an order to Processing. A card payment that is authorised but not captured has no payment recorded
+either, so do not move it to Processing before you capture it.
+
+An order of AccessBay products that reaches Processing with no payment recorded gets a note on the order: "No licence
+key sent: no payment recorded. Mark the order Completed when it is paid." The buyer's thank-you page says "Your licence
+key will be emailed as soon as your payment is confirmed." AccessBay also raises an alert, once for each payment method
+and never for cash on delivery. See
+[An order in Processing sent no licence key](/guide/troubleshooting/#an-order-in-processing-sent-no-licence-key).
+
+## Orders with other products
+
+An order with an AccessBay product completes by itself when every other line is a product WooCommerce says needs no
+processing, such as a downloadable virtual product. A line that needs shipping keeps the order in Processing, and so does
+a line whose product License Server issues keys for. A mixed order that a staff member moves to Processing by hand stays
+in Processing.
+
+## Orders you change after payment
+
+AccessBay makes keys for the lines it recorded when the order was paid. If you add a product to the order, or raise a
+quantity, after that, AccessBay makes no key for the addition and will not. It raises an alert once for each added
+licence product and each raised quantity (an added line that is not a licence product is only logged). Issue the extra
+keys by hand. Refunds and disputes on the order still work. See
+[A product added to a paid order has no licence key](/guide/troubleshooting/#a-product-added-to-a-paid-order-has-no-licence-key).
+
 ## If you used License Server before
 
 The License Server plugin issues its own key when a WooCommerce order is completed, for each product or variation
@@ -6013,6 +6178,10 @@ AccessBay key, the thank-you page says where to find licence keys, as for any or
 a key for the order from License Server, or from the system you sold with before. If they don't, issue one by hand in
 License Server, or in AccessBay with `wp accessbay licenses issue --customer=<id> --price=<id>` (see
 [WP-CLI](/guide/wp-cli/)). Retry never issues it: the refusal is permanent.
+
+**Your customers' account menu.** While License Server's keys are not all imported into AccessBay, the buyer's My
+Account page shows two tabs: **Licences and downloads** (AccessBay) and **Older licences** (License Server's own). Once
+every key is verified as imported, the Older licences tab is hidden. Until then no buyer loses sight of a key.
 
 ## Hand over a product you connected by hand
 
@@ -6306,6 +6475,30 @@ critical. `--cached` prints the stored results without running anything, and `--
 - `wp accessbay proxies show` prints the Cloudflare address ranges AccessBay uses, and their date.
 - `wp accessbay proxies refresh` fetches Cloudflare's current ranges and stores them. An empty or malformed answer is
   refused and the previous list stays. Nothing refreshes the list automatically.
+
+## Import from an older licence system
+
+`wp accessbay bridge import <bridge>` copies the licences and activations of an older licence system into AccessBay.
+`<bridge>` is the id of the connector for that system. There is no screen or REST route for it.
+
+- `--dry-run` writes nothing and prints the report the import would give. `--format` is `table` (the default) or `json`.
+- A real run works in live mode only. In test mode it stops before it reads or changes anything. A dry run works in both
+  modes.
+- You can run it again after an interruption, or when the old system has new licences. A licence already imported is
+  left as it is. Keys are kept exactly as the old system holds them, and the report lists them as waiting for rotation.
+- A licence whose WooCommerce order has the status Refunded is imported as revoked. It is never usable, and its child
+  keys are revoked with it. A partial refund changes nothing. A licence refunded after its import is revoked by the next
+  run. The report counts the revoked licences (on a dry run, how many would be).
+- A refunded licence that belongs to a family is left as it is when the refund of every key in the family is not
+  confirmed. The report names it with the reason `child_not_refunded` or `parent_refunded`, and says that the key may
+  still work. `child_not_imported` means a child key is not imported yet: the licence stays unusable and is revoked once
+  the child is imported. Decide these by hand, then run the import again.
+- A licence whose order is missing or in the trash is held back, and so is a licence the connector cannot hand over.
+  The report says why. Fix it in the old system, then run the import again.
+
+AccessBay hides License Server's tab on the WooCommerce My Account page only after a real run finishes with no problem
+left in the report and every old key is checked as held by AccessBay. A run that stops early, or a run that leaves
+anything out, leaves the tab in place as **Older licences**.
 
 ## Roadmap
 URL: https://docs.wpanchorbay.com/accessbay/roadmap/
