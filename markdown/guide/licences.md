@@ -25,7 +25,8 @@ Click **Expires** or **Created** to sort by it.
 
 - **Not started:** the licence's access has not begun yet.
 - **Active:** the licence gives access now.
-- **Expired:** its access has ended.
+- **Expired:** its access has ended. The buyer's portal says "Expired on" and the date, and tells them to buy again in
+  your store and enter the new key. It promises no renewal, and links to your store's home page when it knows it.
 - **Suspended:** it is on hold, either because someone put it on hold or because of a dispute.
 - **Revoked:** someone withdrew it.
 - **Cancelled:** no purchase counts toward it any more, for example because all of them were reversed.

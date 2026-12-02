@@ -103,6 +103,62 @@ The Health row **WooCommerce products managed from AccessBay** says:
 
 See [Health checks](/guide/health-checks/) for how the screen works.
 
+## If you used License Server before
+
+The License Server plugin issues its own key when a WooCommerce order is completed, for each product or variation
+where License Server is turned on. If AccessBay sold the same product too, one purchase would give the buyer two keys.
+AccessBay prevents that in three ways, and it never changes License Server's settings or data, so License Server keeps
+working for its own older orders (a refund there still revokes its key).
+
+- **Connecting is refused while License Server is on.** Connecting a product on the **WooCommerce mapping** screen, and
+  **Manage from AccessBay**, are refused while License Server is on for the product or any of its variations. The
+  message names the product and variation ids. Turn License Server off for each of them in WooCommerce first, then
+  connect the product.
+- **An order line License Server licenses gets no AccessBay key.** If License Server is on for a connected product
+  when AccessBay first sees an order for it, or the order was placed before License Server was turned off for it,
+  AccessBay issues no key for that line, and never will, even after you turn License Server off or retry the order.
+  AccessBay notes License Server's setting each time it reads it (at payment, when it places an order, when you connect
+  a product, and once when you update to this version), and the moment you turn it on or off for a product or
+  variation. So an order paid while License Server was on stays License Server's even if the order reaches AccessBay
+  late, and the first order placed after you turned it off gets its AccessBay key. The other lines of the order are
+  issued as usual.
+- **An order AccessBay had not issued a key for yet.** An order placed before AccessBay started making this check, whose key was
+  never issued (its first try failed), is checked again before its first key. AccessBay issues no key for a line if
+  License Server is on for its product now, or the order was placed before License Server was turned off for it.
+
+**Switching a product over from License Server.** Turn License Server off for the product and its variations in
+WooCommerce, then connect the product in AccessBay. Orders placed up to that second stay License Server's; orders
+placed after it get AccessBay keys. AccessBay records the switch when you make it. If it could not see the switch (it
+was inactive then, or the setting was changed straight in the database), it counts the switch as the last moment it saw
+License Server on, usually the last paid order of that product. In that case, right after you turn License Server off,
+open **Manage from AccessBay** for the product on the **WooCommerce mapping** screen and close the dialog without
+confirming: opening it reads License Server's setting and records the switch at once (connecting the product, or moving
+it to another price, does the same). Doing it later never changes an order already refused. Don't disconnect the
+product and connect it again for this: a new connection counts from that moment, so older orders that have not reached
+AccessBay yet get no AccessBay key. An order created while License Server was on and paid or completed after the switch
+(a bank transfer, for one) gets no AccessBay key either, because its date is when it was created: issue it by hand. If you turn License Server off, on and off again, AccessBay keeps only the latest switch: an
+order placed in the first off period that reaches AccessBay only after the second switch gets no AccessBay key, so issue
+it by hand. If AccessBay could not record License Server's setting at a payment, the **Health** screen shows a
+`woo_license_server_sighting_failed` alert for that order: check after it reaches AccessBay that the buyer holds only
+one key. If it could not record a change of the setting on a product, it shows a `woo_license_server_change_failed`
+alert naming the product: if you just turned License Server off for it, open **Manage from AccessBay** for it and close
+the dialog before its next order, or check that order's key by hand. If License Server was turned on for a product
+while AccessBay could not see it, and you then turn it off in WooCommerce, the orders placed before that moment get no
+AccessBay key, even one placed while License Server was still off: issue such an order by hand.
+- **An old order gets no AccessBay key.** An order placed before its product was connected to AccessBay was probably
+  licensed outside AccessBay. If AccessBay first sees it later (a partial refund, a status change, a dispute or the
+  daily check touches it), AccessBay issues no key for those lines, and never will. The order's date is the earlier of
+  when it was created and when it was paid, because WooCommerce dates an old order "paid" at the moment its status
+  changes. So an order created before you connected the product and paid after it (a bank transfer, for one) gets no
+  AccessBay key either: issue it by hand.
+
+Each time, the **Health** screen shows an alert with the order and the product. **Retry** on such an order in AccessBay
+is refused with the reason, so a retry never issues a second key. The buyer sees no error: when the order holds no
+AccessBay key, the thank-you page says where to find licence keys, as for any order AccessBay has nothing to issue for. Check that the buyer has
+a key for the order from License Server, or from the system you sold with before. If they don't, issue one by hand in
+License Server, or in AccessBay with `wp accessbay licenses issue --customer=<id> --price=<id>` (see
+[WP-CLI](/guide/wp-cli/)). Retry never issues it: the refusal is permanent.
+
 ## Hand over a product you connected by hand
 
 A WooCommerce product you connected to AccessBay prices by hand on the **WooCommerce mapping** screen can be handed over
@@ -118,6 +174,8 @@ AccessBay can take over a WooCommerce product when all of these hold. The previe
 
 - It is a simple or a variable product (not a variation, and not another product type).
 - It is not downloadable, and none of its variations is: AccessBay hands out the files.
+- License Server is off for it and for each of its variations (see
+  [If you used License Server before](#if-you-used-license-server-before)).
 - A variable product varies by one attribute only, and every variation that is on sale is connected to its own
   AccessBay price. A simple product is connected at product level.
 - Every connected price belongs to one AccessBay product, which is active and does not manage another WooCommerce

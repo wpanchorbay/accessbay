@@ -257,6 +257,12 @@ These come from the licence and the product, read when the email is sent, so a
 later change to the sites shows in a resend. They carry no buyer details. If one licence's details can't be read, its
 key is still sent, without them. The preview in the email editor shows sample details.
 
+**Where the licence key email sends the buyer.** The preview line reads "Your licence key" for one key and "Your
+licence keys" for several. The email tells the buyer to open **My Account › Licences and downloads** and has a button
+**Open Licences and downloads**. A buyer who has no account on your store (a guest checkout) is told to ask for a
+sign-in link on that page, which sends one to the email address on the order. When your store has no portal page set,
+the email says to contact the store instead of naming a page. The email uses the same portal name as the thank-you page.
+
 **Licence key emails after a refund.** The email with the buyer's licence keys is put together when it is sent, not when
 the order is paid. Each time it goes out (the first send, an automatic retry, or a **Resend**), AccessBay checks each
 licence at that moment and leaves out the key of any licence that has ended: refunded, revoked, charged back or voided.

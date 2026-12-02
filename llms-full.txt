@@ -209,6 +209,15 @@ This page lists what changed in each release of AccessBay and the AccessBay SDK,
 ## AccessBay 1.0.0
 
 - First public release.
+- Stops a second licence key for one purchase when you used License Server before (a switch-off that happens while AccessBay is inactive, after an order is paid, cannot be seen). Connecting a WooCommerce product, or **Manage from AccessBay**, is refused while License Server is on for the product or a variation (`409 accessbay_woo_license_server_on`). AccessBay issues no key, and never will, for an order line License Server licenses (it is on, or the order was placed before it was turned off, so turning it off later does not let a second key through; AccessBay records the moment you turn it off, also after it was turned on where AccessBay could not see it, so the first order after the switch gets its AccessBay key; a change it could not record raises a `woo_license_server_change_failed` alert) or for an order placed before its product was connected (the earlier of its creation and payment dates counts), and raises an alert naming the order and the manual issue path. An order that was placed with a price before AccessBay started making this check and has no key yet is checked again before its first key; **Retry** on such an order is refused with the reason (`409 accessbay_fulfilment_licensed_elsewhere`). See [If you used License Server before](/guide/woocommerce/#if-you-used-license-server-before).
+- Buyer-facing fixes on the thank-you page and in the customer portal:
+  - The portal shows release advisories on the Downloads screen, asks the buyer to tick a box before downloading a version with a notice, never preselects a withdrawn version and gives each refusal its own plain message.
+  - The thank-you page compares its portal session with AccessBay's order id, so it no longer lists the keys of another order. A buyer who returns after the first hour sees the "keys were emailed" notice.
+  - An order waiting for payment keeps its text and keeps checking until the time runs out, so a payment confirmed after the redirect shows its keys without a reload. The preparing, emailed and failed notices are announced to screen readers. A failed order gets a title for its reason, and a partly ended order still shows its working keys.
+  - An order AccessBay holds no licence for, because License Server or an earlier setup licensed it, says where to find the key instead of asking the buyer to sign in.
+  - An expired licence says when it ended and to buy again and enter the new key, and the licence page makes one request, with a **Try again** button when it fails.
+  - The licence email names **My Account › Licences and downloads**, works for a guest and reads "Your licence key" for one key. Test-mode mail notes show to store managers only.
+  - Counts agree with their number ("1 site"), the download size is translatable, and links inside sentences are translatable as one sentence.
 - While the key is made, the thank-you page shows a calm "Checking your order…" state, then "Payment received" once the shop says the order is paid, and, after 30 seconds, a note that the buyer may close the page because the key will be in their email and in My Account. The test-mode "email held" note is shown only to someone who manages the store, never to a buyer, and the "All site email" log shows a notice above the table when another plugin sends the site's email.
 - The WooCommerce thank-you page shows the licence key seconds after payment: when it asks for a paid order whose licences are not issued yet, AccessBay issues them in that request instead of waiting about a minute for the background jobs. A key is never issued twice, and if this fails the page says "being prepared" and the background jobs finish the order as before.
 - The licence key email shows, beside each key, the product, how many sites it covers and when it expires (or that it never expires, or how many days it runs from its first activation).
@@ -1035,7 +1044,22 @@ page makes no failing request.
   and `csrf_token` both `null` and starts no session. It no longer answers `401 accessbay_portal_session_required`.
   Without a login or a valid nonce it still answers `401 accessbay_portal_login_required`.
 
-Check that `scope` is not `null` before you use the session.
+Check that `scope` is not `null` before you use the session. For a session of type `order`, `scope.id` is AccessBay's
+order id, never the WooCommerce order id.
+
+## Portal licence list and thank-you poll
+
+- `POST /accessbay/v1/portal/licenses` returns each licence with its `activations` (the sites on it, as the licence
+  detail route gives them), so the portal makes one call per page load, not one per licence. Its rate limits did not
+  change. The portal page's boot data carries `storeUrl`, the store's home address, for the "buy again" link on an
+  expired licence.
+- `POST /accessbay/v1/woo/thank-you` answers `accessbay_order_id` for every mirrored order, a `failed` answer with
+  `reason: license_partly_ended` (some licences ended, the rest work) that carries `order_token`, and the state
+  `not_required` for a paid order AccessBay holds no licence for because its lines were licensed outside AccessBay. See
+  the thank-you island architecture note for how the island uses each.
+- A download refused for a release advisory answers `403 accessbay_release_blocked`, or `409
+  accessbay_release_ack_required` when the request has no acknowledgement of the advisory's current revision. Both carry
+  `data.advisory`. The acknowledgement is the string `<advisory id>@<revision>`.
 
 ## Errors
 
@@ -1320,7 +1344,19 @@ Refusals (`409` unless noted): `accessbay_woo_product_not_found` (`404`), `acces
 `accessbay_woo_adopt_product_taken`, `accessbay_woo_adopt_mode_conflict`, `accessbay_mapping_price_not_sold`,
 `accessbay_mapping_price_unfulfillable`, `accessbay_woo_currency_mismatch`, `accessbay_woo_adopt_price_shared`,
 `accessbay_woo_adopt_tier_unsellable`, `accessbay_woo_adopt_price_precision`, `accessbay_woo_adopt_plan_changed`,
-`accessbay_woo_sync_busy`.
+`accessbay_woo_sync_busy`, `accessbay_woo_license_server_on` (License Server is on for the product or a variation; the
+message names their ids, and the mapping save and remap routes answer it too).
+
+## Retry an order's fulfilment
+
+`POST /accessbay/v1/orders/{id}/fulfilment/retry` re-runs fulfilment for an order whose fulfilment failed. Refusals
+(`409`, nothing runs): `accessbay_fulfilment_not_failed` when nothing failed (fulfilled, none needed, or not paid
+yet); `accessbay_fulfilment_not_retryable` when a re-run would fail the same way; and
+`accessbay_fulfilment_licensed_elsewhere` when the order needs no licence because AccessBay never issues for its
+WooCommerce lines: License Server probably licensed them (it is on, or was on after the order was placed), or the order
+was placed before its product was connected. That message says which, and names
+`wp accessbay licenses issue --customer=<id> --price=<id>` for issuing a licence by hand. A retry of a failed order can
+answer it too, after the run, when the run found License Server on for every line still to be licensed.
 
 ## SDK
 URL: https://docs.wpanchorbay.com/accessbay/developers/sdk/
@@ -2499,6 +2535,12 @@ licence add up ("Valid for 395 days from first activation"), and a lifetime one 
 These come from the licence and the product, read when the email is sent, so a
 later change to the sites shows in a resend. They carry no buyer details. If one licence's details can't be read, its
 key is still sent, without them. The preview in the email editor shows sample details.
+
+**Where the licence key email sends the buyer.** The preview line reads "Your licence key" for one key and "Your
+licence keys" for several. The email tells the buyer to open **My Account › Licences and downloads** and has a button
+**Open Licences and downloads**. A buyer who has no account on your store (a guest checkout) is told to ask for a
+sign-in link on that page, which sends one to the email address on the order. When your store has no portal page set,
+the email says to contact the store instead of naming a page. The email uses the same portal name as the thank-you page.
 
 **Licence key emails after a refund.** The email with the buyer's licence keys is put together when it is sent, not when
 the order is paid. Each time it goes out (the first send, an automatic retry, or a **Resend**), AccessBay checks each
@@ -3708,7 +3750,8 @@ Click **Expires** or **Created** to sort by it.
 
 - **Not started:** the licence's access has not begun yet.
 - **Active:** the licence gives access now.
-- **Expired:** its access has ended.
+- **Expired:** its access has ended. The buyer's portal says "Expired on" and the date, and tells them to buy again in
+  your store and enter the new key. It promises no renewal, and links to your store's home page when it knows it.
 - **Suspended:** it is on hold, either because someone put it on hold or because of a dispute.
 - **Revoked:** someone withdrew it.
 - **Cancelled:** no purchase counts toward it any more, for example because all of them were reversed.
@@ -4019,7 +4062,10 @@ not change it.
 - **Not issued:** no licence has been issued yet.
 - **Partly issued** and **Issued:** some or all of the order's licences have been issued.
 - **Partly revoked** and **Revoked:** some or all of what was delivered has been taken back.
-- **None needed:** the order has nothing to deliver.
+- **None needed:** the order has nothing to deliver. This is also what an order shows when AccessBay will never issue
+  for its lines because License Server probably licensed them, or because it was placed before its product was connected
+  (see [If you used License Server before](/guide/woocommerce/#if-you-used-license-server-before)). **Retry** on such
+  an order is refused with that reason and the WP-CLI command for issuing a licence by hand.
 
 **Refunds and the licence key email.** A refund that takes a licence back, a lost dispute (charged back), voiding or
 revoking ends that licence, and from then on its key is never emailed: not in a licence key email that is still
@@ -4054,6 +4100,22 @@ The thank-you page and the customer portal tell the buyer where the licence emai
 
 - **Right after paying.** The state appears on the thank-you page only for the buyer who has just paid, within an hour of payment, or who is signed in to the account that owns the order. Anyone else gets the same "not found" answer as for an order that does not exist. While the key is not ready yet, the page says why: waiting for payment, being prepared, cancelled, payment reversed, licence ended, or a delivery problem.
 - **What the thank-you page says.** Beside the keys it reads, by state: "We are emailing your keys to j***@gmial.com. It is on its way."; "We sent your keys to j***@gmial.com. The mail service has not confirmed delivery yet. Nothing arrived? Check spam, and save the keys below."; "We emailed your keys to j***@gmial.com and the mail service reports it delivered."; "We could not deliver the email to j***@gmial.com. Save your keys from this page now; you can also ask for the email again from your account."; and, while the shop's email is still being set up (a test shop), "This shop is still being set up, so it hasn't emailed your keys. They are shown here; save them now." After the first hour the page names no address and claims nothing was sent: "We send licence keys to the email address on the order. Nothing arrived? Check spam, then sign in to your account or ask for a sign-in link."
+- **What the thank-you page says when there is no key to show.** Each case has its own title and text, never a blank section:
+  - *Waiting for payment* (bank transfer, cheque): "waiting for payment confirmation". The page stops checking and keeps
+    this text. When the payment clears, the buyer reloads the page or finds the key in the email and in their account.
+  - *Cancelled*, *payment reversed* or *licence ended*: a title that says which, the order number and the support address.
+  - *Some licences ended* (for example one line was refunded): the notice says so and the licences that still work are
+    listed under it with their keys.
+  - *The key comes from elsewhere:* when every AccessBay line on the order was licensed outside AccessBay (License Server is on
+    for the product, or the order was paid before the product was connected), the page says "Where to
+    find your licence keys": the licence does not come from this page; look in the email after paying and in the account on
+    the store, and write to the support address if it is not there. It never asks the buyer to sign in for a key
+    AccessBay does not hold.
+  - *After the first hour,* or when the page can't tell which order it is, it says the keys were emailed and links to
+    the account. A buyer who comes back to the thank-you page after the first hour is shown this notice, not their keys:
+    they sign in from the link or the account page. This replaces an earlier behaviour where a portal session for any
+    order could list keys on that page.
+  The messages are announced to screen readers as they appear.
 - **Copy and save the keys.** Under the keys, **Copy all** puts every key on the clipboard, one line per licence, and **Download as .txt** saves them as `accessbay-licence-keys-order-<number>.txt`. The file is built in the buyer's browser and is not uploaded. Each action is confirmed in words ("All licence keys copied.", "Licence keys saved as a text file.").
 - **How long a link keeps them signed in.** A sign-in link from email (the portal's "email me a link" form, which also
   answers a lost key) keeps the buyer signed in to the portal for 24 hours after they open it; then they ask for a new
@@ -5366,7 +5428,18 @@ never asks anyone to acknowledge anything. The portal's latest download skips on
 needs an acknowledgement asks the buyer for it.
 
 A buyer's Downloads page in the customer portal lists the newest 25 versions of a product with the advisory in force.
-Asking for a version that needs an acknowledgement, without one, is refused with a message that says so.
+A version with an advisory is marked in the list ("has a notice", or "withdrawn" for a blocked one). Choosing it shows
+the advisory under the list: what kind it is, its severity, your message, the version that fixes it and a link to the
+full notice. The portal never preselects a blocked version: it starts on the newest version a buyer may download.
+
+- **A version that needs an acknowledgement** shows a checkbox, "I have read this notice and want to download this
+  version", and the **Download** button stays off until it is ticked. The portal then sends the acknowledgement of the
+  advisory's current revision with the download.
+- **A blocked version** shows its notice and no **Download** button.
+- **If the advisory changed after the page loaded,** the buyer sees a plain message instead of a sign-out. A download
+  refused as `403 accessbay_release_blocked` says the version has been withdrawn and can't be downloaded. One refused as
+  `409 accessbay_release_ack_required` shows the notice that is in force now and asks the buyer to read it and tick the
+  box again.
 
 Changing an advisory raises its revision, so an acknowledgement given for an older revision is refused. Every
 change is audited.
@@ -5790,6 +5863,62 @@ The Health row **WooCommerce products managed from AccessBay** says:
 
 See [Health checks](/guide/health-checks/) for how the screen works.
 
+## If you used License Server before
+
+The License Server plugin issues its own key when a WooCommerce order is completed, for each product or variation
+where License Server is turned on. If AccessBay sold the same product too, one purchase would give the buyer two keys.
+AccessBay prevents that in three ways, and it never changes License Server's settings or data, so License Server keeps
+working for its own older orders (a refund there still revokes its key).
+
+- **Connecting is refused while License Server is on.** Connecting a product on the **WooCommerce mapping** screen, and
+  **Manage from AccessBay**, are refused while License Server is on for the product or any of its variations. The
+  message names the product and variation ids. Turn License Server off for each of them in WooCommerce first, then
+  connect the product.
+- **An order line License Server licenses gets no AccessBay key.** If License Server is on for a connected product
+  when AccessBay first sees an order for it, or the order was placed before License Server was turned off for it,
+  AccessBay issues no key for that line, and never will, even after you turn License Server off or retry the order.
+  AccessBay notes License Server's setting each time it reads it (at payment, when it places an order, when you connect
+  a product, and once when you update to this version), and the moment you turn it on or off for a product or
+  variation. So an order paid while License Server was on stays License Server's even if the order reaches AccessBay
+  late, and the first order placed after you turned it off gets its AccessBay key. The other lines of the order are
+  issued as usual.
+- **An order AccessBay had not issued a key for yet.** An order placed before AccessBay started making this check, whose key was
+  never issued (its first try failed), is checked again before its first key. AccessBay issues no key for a line if
+  License Server is on for its product now, or the order was placed before License Server was turned off for it.
+
+**Switching a product over from License Server.** Turn License Server off for the product and its variations in
+WooCommerce, then connect the product in AccessBay. Orders placed up to that second stay License Server's; orders
+placed after it get AccessBay keys. AccessBay records the switch when you make it. If it could not see the switch (it
+was inactive then, or the setting was changed straight in the database), it counts the switch as the last moment it saw
+License Server on, usually the last paid order of that product. In that case, right after you turn License Server off,
+open **Manage from AccessBay** for the product on the **WooCommerce mapping** screen and close the dialog without
+confirming: opening it reads License Server's setting and records the switch at once (connecting the product, or moving
+it to another price, does the same). Doing it later never changes an order already refused. Don't disconnect the
+product and connect it again for this: a new connection counts from that moment, so older orders that have not reached
+AccessBay yet get no AccessBay key. An order created while License Server was on and paid or completed after the switch
+(a bank transfer, for one) gets no AccessBay key either, because its date is when it was created: issue it by hand. If you turn License Server off, on and off again, AccessBay keeps only the latest switch: an
+order placed in the first off period that reaches AccessBay only after the second switch gets no AccessBay key, so issue
+it by hand. If AccessBay could not record License Server's setting at a payment, the **Health** screen shows a
+`woo_license_server_sighting_failed` alert for that order: check after it reaches AccessBay that the buyer holds only
+one key. If it could not record a change of the setting on a product, it shows a `woo_license_server_change_failed`
+alert naming the product: if you just turned License Server off for it, open **Manage from AccessBay** for it and close
+the dialog before its next order, or check that order's key by hand. If License Server was turned on for a product
+while AccessBay could not see it, and you then turn it off in WooCommerce, the orders placed before that moment get no
+AccessBay key, even one placed while License Server was still off: issue such an order by hand.
+- **An old order gets no AccessBay key.** An order placed before its product was connected to AccessBay was probably
+  licensed outside AccessBay. If AccessBay first sees it later (a partial refund, a status change, a dispute or the
+  daily check touches it), AccessBay issues no key for those lines, and never will. The order's date is the earlier of
+  when it was created and when it was paid, because WooCommerce dates an old order "paid" at the moment its status
+  changes. So an order created before you connected the product and paid after it (a bank transfer, for one) gets no
+  AccessBay key either: issue it by hand.
+
+Each time, the **Health** screen shows an alert with the order and the product. **Retry** on such an order in AccessBay
+is refused with the reason, so a retry never issues a second key. The buyer sees no error: when the order holds no
+AccessBay key, the thank-you page says where to find licence keys, as for any order AccessBay has nothing to issue for. Check that the buyer has
+a key for the order from License Server, or from the system you sold with before. If they don't, issue one by hand in
+License Server, or in AccessBay with `wp accessbay licenses issue --customer=<id> --price=<id>` (see
+[WP-CLI](/guide/wp-cli/)). Retry never issues it: the refusal is permanent.
+
 ## Hand over a product you connected by hand
 
 A WooCommerce product you connected to AccessBay prices by hand on the **WooCommerce mapping** screen can be handed over
@@ -5805,6 +5934,8 @@ AccessBay can take over a WooCommerce product when all of these hold. The previe
 
 - It is a simple or a variable product (not a variation, and not another product type).
 - It is not downloadable, and none of its variations is: AccessBay hands out the files.
+- License Server is off for it and for each of its variations (see
+  [If you used License Server before](#if-you-used-license-server-before)).
 - A variable product varies by one attribute only, and every variation that is on sale is connected to its own
   AccessBay price. A simple product is connected at product level.
 - Every connected price belongs to one AccessBay product, which is active and does not manage another WooCommerce

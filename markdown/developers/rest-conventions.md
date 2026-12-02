@@ -43,7 +43,22 @@ page makes no failing request.
   and `csrf_token` both `null` and starts no session. It no longer answers `401 accessbay_portal_session_required`.
   Without a login or a valid nonce it still answers `401 accessbay_portal_login_required`.
 
-Check that `scope` is not `null` before you use the session.
+Check that `scope` is not `null` before you use the session. For a session of type `order`, `scope.id` is AccessBay's
+order id, never the WooCommerce order id.
+
+## Portal licence list and thank-you poll
+
+- `POST /accessbay/v1/portal/licenses` returns each licence with its `activations` (the sites on it, as the licence
+  detail route gives them), so the portal makes one call per page load, not one per licence. Its rate limits did not
+  change. The portal page's boot data carries `storeUrl`, the store's home address, for the "buy again" link on an
+  expired licence.
+- `POST /accessbay/v1/woo/thank-you` answers `accessbay_order_id` for every mirrored order, a `failed` answer with
+  `reason: license_partly_ended` (some licences ended, the rest work) that carries `order_token`, and the state
+  `not_required` for a paid order AccessBay holds no licence for because its lines were licensed outside AccessBay. See
+  the thank-you island architecture note for how the island uses each.
+- A download refused for a release advisory answers `403 accessbay_release_blocked`, or `409
+  accessbay_release_ack_required` when the request has no acknowledgement of the advisory's current revision. Both carry
+  `data.advisory`. The acknowledgement is the string `<advisory id>@<revision>`.
 
 ## Errors
 
@@ -328,4 +343,16 @@ Refusals (`409` unless noted): `accessbay_woo_product_not_found` (`404`), `acces
 `accessbay_woo_adopt_product_taken`, `accessbay_woo_adopt_mode_conflict`, `accessbay_mapping_price_not_sold`,
 `accessbay_mapping_price_unfulfillable`, `accessbay_woo_currency_mismatch`, `accessbay_woo_adopt_price_shared`,
 `accessbay_woo_adopt_tier_unsellable`, `accessbay_woo_adopt_price_precision`, `accessbay_woo_adopt_plan_changed`,
-`accessbay_woo_sync_busy`.
+`accessbay_woo_sync_busy`, `accessbay_woo_license_server_on` (License Server is on for the product or a variation; the
+message names their ids, and the mapping save and remap routes answer it too).
+
+## Retry an order's fulfilment
+
+`POST /accessbay/v1/orders/{id}/fulfilment/retry` re-runs fulfilment for an order whose fulfilment failed. Refusals
+(`409`, nothing runs): `accessbay_fulfilment_not_failed` when nothing failed (fulfilled, none needed, or not paid
+yet); `accessbay_fulfilment_not_retryable` when a re-run would fail the same way; and
+`accessbay_fulfilment_licensed_elsewhere` when the order needs no licence because AccessBay never issues for its
+WooCommerce lines: License Server probably licensed them (it is on, or was on after the order was placed), or the order
+was placed before its product was connected. That message says which, and names
+`wp accessbay licenses issue --customer=<id> --price=<id>` for issuing a licence by hand. A retry of a failed order can
+answer it too, after the run, when the run found License Server on for every line still to be licensed.

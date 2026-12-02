@@ -40,7 +40,10 @@ not change it.
 - **Not issued:** no licence has been issued yet.
 - **Partly issued** and **Issued:** some or all of the order's licences have been issued.
 - **Partly revoked** and **Revoked:** some or all of what was delivered has been taken back.
-- **None needed:** the order has nothing to deliver.
+- **None needed:** the order has nothing to deliver. This is also what an order shows when AccessBay will never issue
+  for its lines because License Server probably licensed them, or because it was placed before its product was connected
+  (see [If you used License Server before](/guide/woocommerce/#if-you-used-license-server-before)). **Retry** on such
+  an order is refused with that reason and the WP-CLI command for issuing a licence by hand.
 
 **Refunds and the licence key email.** A refund that takes a licence back, a lost dispute (charged back), voiding or
 revoking ends that licence, and from then on its key is never emailed: not in a licence key email that is still
@@ -75,6 +78,22 @@ The thank-you page and the customer portal tell the buyer where the licence emai
 
 - **Right after paying.** The state appears on the thank-you page only for the buyer who has just paid, within an hour of payment, or who is signed in to the account that owns the order. Anyone else gets the same "not found" answer as for an order that does not exist. While the key is not ready yet, the page says why: waiting for payment, being prepared, cancelled, payment reversed, licence ended, or a delivery problem.
 - **What the thank-you page says.** Beside the keys it reads, by state: "We are emailing your keys to j***@gmial.com. It is on its way."; "We sent your keys to j***@gmial.com. The mail service has not confirmed delivery yet. Nothing arrived? Check spam, and save the keys below."; "We emailed your keys to j***@gmial.com and the mail service reports it delivered."; "We could not deliver the email to j***@gmial.com. Save your keys from this page now; you can also ask for the email again from your account."; and, while the shop's email is still being set up (a test shop), "This shop is still being set up, so it hasn't emailed your keys. They are shown here; save them now." After the first hour the page names no address and claims nothing was sent: "We send licence keys to the email address on the order. Nothing arrived? Check spam, then sign in to your account or ask for a sign-in link."
+- **What the thank-you page says when there is no key to show.** Each case has its own title and text, never a blank section:
+  - *Waiting for payment* (bank transfer, cheque): "waiting for payment confirmation". The page stops checking and keeps
+    this text. When the payment clears, the buyer reloads the page or finds the key in the email and in their account.
+  - *Cancelled*, *payment reversed* or *licence ended*: a title that says which, the order number and the support address.
+  - *Some licences ended* (for example one line was refunded): the notice says so and the licences that still work are
+    listed under it with their keys.
+  - *The key comes from elsewhere:* when every AccessBay line on the order was licensed outside AccessBay (License Server is on
+    for the product, or the order was paid before the product was connected), the page says "Where to
+    find your licence keys": the licence does not come from this page; look in the email after paying and in the account on
+    the store, and write to the support address if it is not there. It never asks the buyer to sign in for a key
+    AccessBay does not hold.
+  - *After the first hour,* or when the page can't tell which order it is, it says the keys were emailed and links to
+    the account. A buyer who comes back to the thank-you page after the first hour is shown this notice, not their keys:
+    they sign in from the link or the account page. This replaces an earlier behaviour where a portal session for any
+    order could list keys on that page.
+  The messages are announced to screen readers as they appear.
 - **Copy and save the keys.** Under the keys, **Copy all** puts every key on the clipboard, one line per licence, and **Download as .txt** saves them as `accessbay-licence-keys-order-<number>.txt`. The file is built in the buyer's browser and is not uploaded. Each action is confirmed in words ("All licence keys copied.", "Licence keys saved as a text file.").
 - **How long a link keeps them signed in.** A sign-in link from email (the portal's "email me a link" form, which also
   answers a lost key) keeps the buyer signed in to the portal for 24 hours after they open it; then they ask for a new
