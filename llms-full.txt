@@ -209,6 +209,11 @@ This page lists what changed in each release of AccessBay and the AccessBay SDK,
 ## AccessBay 1.0.0
 
 - First public release.
+- The **Releases** tab shows each release's SHA-256, shortened, with a **Copy SHA-256** button that copies the whole hash, so you can check an upload. The releases REST answers carry `sha256`.
+- **Replace file of 1.4.0** on a release swaps in a corrected zip of the same version, in the Releases tab, with `wp accessbay releases replace` and through the REST API. AccessBay checks its records first: if they show no sign that the version was used, the file is replaced; if they do, you publish a higher version, or a site administrator forces it with a reason and their password. Sites that already installed the version get no update offer. The old file is kept, and `accessbay/release/replaced` fires. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
+- **Manage from AccessBay** explains why it refuses a product that varies by two or more options: a managed product uses one option, called "Plan". Keep the product connected by hand, which works as before, or rebuild it with one option.
+- Downloads: before it gives out a file, AccessBay now checks the web server that is handling that request, so a command-line run cannot change the answer. Downloads recover after a host move and on servers that send no server name, and they open on a store that was first checked from the command line.
+- Creating a WooCommerce product from AccessBay no longer makes a second shop product silently. The "Sell with WooCommerce" switch on a new product always starts off. If the shop already has a product with the same name or address, you see it with a link and can connect it by hand or confirm "Create a new one anyway". A product already connected by hand in the current mode (test or live) is never given a second one until you disconnect it on the Mapping screen, which now also lists connected products in the trash.
 - Stops a second licence key for one purchase when you used License Server before (a switch-off that happens while AccessBay is inactive, after an order is paid, cannot be seen). Connecting a WooCommerce product, or **Manage from AccessBay**, is refused while License Server is on for the product or a variation (`409 accessbay_woo_license_server_on`). AccessBay issues no key, and never will, for an order line License Server licenses (it is on, or the order was placed before it was turned off, so turning it off later does not let a second key through; AccessBay records the moment you turn it off, also after it was turned on where AccessBay could not see it, so the first order after the switch gets its AccessBay key; a change it could not record raises a `woo_license_server_change_failed` alert) or for an order placed before its product was connected (the earlier of its creation and payment dates counts), and raises an alert naming the order and the manual issue path. An order that was placed with a price before AccessBay started making this check and has no key yet is checked again before its first key; **Retry** on such an order is refused with the reason (`409 accessbay_fulfilment_licensed_elsewhere`). See [If you used License Server before](/guide/woocommerce/#if-you-used-license-server-before).
 - Buyer-facing fixes on the thank-you page and in the customer portal:
   - The portal shows release advisories on the Downloads screen, asks the buyer to tick a box before downloading a version with a notice, never preselects a withdrawn version and gives each refusal its own plain message.
@@ -490,10 +495,16 @@ name is a reviewed change to this list.
 URL: https://docs.wpanchorbay.com/accessbay/developers/hooks/
 Description: AccessBay's public actions and filters.
 
-AccessBay has one public hook:
+AccessBay has two public hooks:
 
 - `accessbay/pricing/skin` (filter, bool, since 1.0.0) turns the pricing table's decoration on or off. See
   [Pricing table styling](/developers/pricing-table-styling/#the-skin-filter).
+- `accessbay/release/replaced` (action, since 1.0.0) fires after the file of a release was replaced and the change is
+  stored. It is for reading, such as clearing your own cache or telling another system. It cannot change the result.
+  The arguments are, in order: the release's uuid (string), the product's id (int), the version (string), the old file's
+  SHA-256 (string), the new file's SHA-256 (string) and whether the replace was forced (bool). The public update files
+  are written after it fires, so don't read them in your callback. See
+  [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
 
 The add-on filters that Pro uses are described under [Extension points](/developers/extension-points/). Every other
 action and filter is internal.
@@ -519,10 +530,12 @@ All are `POST`, admin routes, and answer the same body: `managed`, `link` (state
 | Route | Operation | Needs |
 |---|---|---|
 | `/products/{id}/woo` | `postWooProductStatus` | the plugin's manage capability |
-| `/products/{id}/woo/create` | `postWooProductCreate` | `publish_products` |
+| `/products/{id}/woo/create` | `postWooProductCreate` (optional body `confirm_duplicate`, boolean) | `publish_products` |
 | `/products/{id}/woo/sync` | `postWooProductSync` | `edit_product` on the linked product (`publish_products` once that product is deleted, so the sync can mark it `woo_missing`), else `edit_products` |
 | `/products/{id}/woo/recreate` | `postWooProductRecreate` | `publish_products` |
 | `/products/{id}/woo/release` | `postWooProductRelease` (body `woo_product_id`, integer, at least 1) | `manage_woocommerce` |
+
+Create refuses with 409 instead of making a second shop product. `accessbay_woo_product_hand_mapped`: the product has a hand-made mapping row in the store's current mode to a WooCommerce product of any type and status, trash included. The way out is to disconnect it (`/woo-mappings/unmap`), or to restore it and keep selling it. A row whose product is deleted for good is ignored. No request field gets past it. `accessbay_woo_product_duplicate`: a WooCommerce product that is not in the trash (any status but auto-draft, custom ones included, any type) has the same name or the product's slug as its address, or a product is mapped by hand in the other mode only. Names are compared with entities decoded, curly quotes and dashes made straight, backslashes removed, spaces collapsed and letter case ignored. Send `confirm_duplicate: true` to create anyway; the new variations are mapped in both modes and the other mode's own row stays. `/woo-mappings/list` lists every product mapped in the current mode: those outside its usual filter (published, private or draft; simple or variable) come first, and each row has a `status`. The check runs inside the product's lease, and a retry of an interrupted create (same create token) is never refused because of its own half-made parent. The error `data.matches` lists `{ id, title, edit_url, trashed, connected_mode }` only for products the caller may edit (`edit_product`), and is empty otherwise. `edit_url` is the trash list for a trashed product; `connected_mode` is `test`, `live` or null. At most 20 name or slug matches are returned.
 
 Errors: `accessbay_woo_product_not_managed`, `accessbay_woo_product_not_missing`, `accessbay_woo_sync_busy`,
 `accessbay_woo_recovery_ambiguous`, `accessbay_woo_mapping_conflict`, `accessbay_woo_sync_failed` (409), and
@@ -3225,6 +3238,11 @@ Checks the WooCommerce products that AccessBay creates and keeps up to date. It 
 - **Warning: "File storage privacy not confirmed".** AccessBay could not run the test. If you know your web server does not
   serve the folder, tick "I have checked that this folder cannot be opened from the web" on the card and select
   **Confirm folder is private**. Or move the folder as above.
+- **Info: "AccessBay file storage is not tested yet".** The check first ran from the command line (WP-CLI or a server cron
+  job), before AccessBay knew your web server. Downloads stay off. Try to download a file, or to upload a release, in a
+  browser. AccessBay refuses that first try, notes the web server and then runs the test by itself. Wait a minute and try
+  again. To test at once, run `wp accessbay health` after the refused try. Only a refused download or upload does this;
+  opening other pages does not.
 
 ## When checks run
 
@@ -4235,6 +4253,10 @@ Settings that offer a choice show readable labels, not raw values.
 The [email setup](/guide/email/) page explains the email settings in context, and
 [Health checks](/guide/health-checks/) explains Delay warning.
 
+## How log retention affects replacing a file
+
+Before AccessBay lets you replace the file of a published release without force, it looks for signs that the version was used. Two of the places it looks are pruned by the **Download log retention** and **Licence timeline retention** settings. If either is shorter than the age of the version (and not 0), older downloads may already be gone from those logs. The check then shows a note saying so. It does not block the replace by itself, but it means "no use was recorded" says less. Keep the logs longer, or set them to 0, if you want that answer to cover more. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
+
 ## The Plugin section
 
 The Plugin section holds the settings about the plugin itself rather than your store. Its on-or-off settings are off
@@ -4659,6 +4681,70 @@ You can also set it through the REST API, with `POST /accessbay/v1/products/{pro
 `request_only` (staff with the `manage_accessbay` capability). `POST /accessbay/v1/products/{product_id}/site-change-mode`
 shows the product's own choice and the mode that applies now. Each change is written to the audit log with the old and
 new value. AccessBay Free and Pro work the same way.
+
+## Check an upload with its SHA-256
+
+Every row of the **Releases** tab, draft or published, shows the SHA-256 of the uploaded zip, shortened to its first and last 8 characters. **Copy SHA-256** copies the whole hash (a screen reader says it was copied), so you can compare it with the hash of the file on your own computer, for example with `sha256sum plugin.zip`. A release with no recorded hash shows a dash.
+
+## Replace the file of a release
+
+Sometimes the zip of a release is wrong: a broken header, a missing file, a wrong requirement. **Replace file of 1.4.0** on a release's row swaps in a corrected zip of the **same version**. It is on every release that is not withdrawn, and needs the `publish_accessbay_releases` capability.
+
+### How to replace
+
+1. Select **Replace file of 1.4.0** and choose the corrected zip. It must carry the same version as the release. A zip with another version is refused.
+2. Select **Check file**. AccessBay inspects the zip and shows the stored file and the new file with their SHA-256 hashes, any requirement that would change (such as **Requires PHP**), and a verdict. Nothing changes yet.
+3. If the file can be replaced, type the version to confirm and select **Replace 1.4.0**.
+
+A draft is replaced freely. A published release keeps its version, its channel and its publish date. Its changelog, readme and requirements come from the new zip. If the new zip is the same file that is already stored, AccessBay says so and changes nothing.
+
+### Safe or forced
+
+AccessBay looks in its records for any sign that the version was used: counted downloads, the download log, used download links, licence timelines, sites activated on this version, a higher one or an unknown one, install reports, release emails that were queued or may still be, and whether the records go back far enough. If it finds none, the file can be replaced.
+
+Two more things count as use, because AccessBay cannot rule it out: a write to the download log that failed (`log_write_failed`), and file storage that is not confirmed to be private (`storage_exposure_unknown`).
+
+Right after a publish, AccessBay may not have worked out yet which buyers to email, and that also counts as use. Wait a few minutes and check the file again. If the answer stays the same, make sure scheduled tasks run on your site.
+
+A record that cannot be read counts as use. So does a version published before AccessBay counted downloads.
+
+If it finds use, the verdict is **This version has been used**. If it finds no use but cannot rule it out, the verdict is **AccessBay cannot show this version was unused**. In both cases the default choice is **Publish a higher version**. **Replace anyway** is open only to a site administrator, who must also give a reason of 10 to 500 characters (kept in the audit log), type the version and enter their current WordPress password.
+
+Some files are refused even then: a withdrawn version, a zip with another version number, a stored file that does not match its record, a signing key that has changed (run `wp accessbay releases resign` first), or file storage that is not ready. A file is also refused when the signing key is not available (`signing_unavailable`), when the signature of the stored file cannot be checked (`signature_unverified`), or when the signed details do not match the stored file (`payload_mismatch`).
+
+In the screen, forcing is a separate step: the button **Replace anyway…** opens a dialog titled **Replace 1.4.0 anyway?**, and its button reads **Replace 1.4.0 anyway**. A refused file has no such button.
+
+### What "No use was recorded" means
+
+It means AccessBay's records show no sign of use of that version, in test mode or live, since the date shown. It does not mean no copy exists. A zip may have been sent by hand, or copied before records were kept, and logs are pruned (see [Plugin settings](/guide/plugin-settings/#how-log-retention-affects-replacing-a-file)). AccessBay can say "no sign of use". It cannot say "no one has it".
+
+### Publish a higher version instead
+
+When the check finds use, publish the corrected zip as the next version, for example 1.4.1. Sites that have 1.4.0 are offered 1.4.1 and update. When in doubt, this is the safer choice even if the check found nothing.
+
+### What buyers and sites see after a replace
+
+- New downloads give the new file. Download links that were open are cancelled. The buyer starts the download again, from the account page or the update screen of their site, and gets a new link for the new file. A download already running finishes with the old file.
+- A site that has not installed the version yet gets the new file. The update files may show the old details for up to a day because of caches.
+- **A site that already installed this version gets no update offer.** Sites are offered only a higher version, and the version number did not change. Such a site keeps the old file until you publish a higher version or the customer reinstalls by hand.
+- The version now has two different files under one number and one publish date. The old file stays stored, out of buyers' reach, and its signature stays valid for anyone who holds both.
+- After each replace of a published release, AccessBay emails the site's administrator address and writes `release.replaced` to the audit log, with both hashes, the reason and who did it. That entry is never pruned.
+
+### If the connection is lost
+
+Stay on the page until the replace has finished. The dialog does not close while it works, and your browser asks before you reload. If the connection drops, or the server's answer cannot be read, AccessBay does not guess: it says that it is not known whether the file was replaced. Select **Check the file again**. If the new file is already stored, the check says so and nothing is replaced twice.
+
+### When the public files are pending
+
+After a replace, AccessBay writes the public update files for the version. If that stops half way, the screen says the file is replaced but the public files are still being updated, and shows **Finish update** (or **Retry**). Select it with the same zip. Until it is done, update checks see a hash that does not match, and sites keep what they have. See [Troubleshooting](/guide/troubleshooting/#replace-file-says-the-public-files-are-not-up-to-date).
+
+### Withdrawn releases and the old file
+
+A withdrawn release cannot be replaced. Publish a new version. After a replace the old file stays stored. From the command line you can put it back (see [Replace a release's file](/guide/wp-cli/#replace-a-releases-file)).
+
+### Through the REST API
+
+`POST /accessbay/v1/releases/{id}/replacement/check` takes the zip (multipart field `package`) and writes nothing. `POST /accessbay/v1/releases/{id}/replacement` replaces the file. Both need the `publish_accessbay_releases` capability. The replace call takes `expected_old_sha256`, `expected_new_sha256` and `confirm` (the version), and for a forced replace also `force`, `reason` and `password`. A forced replace is allowed 5 tries in 15 minutes. These tries are counted together with the tries of the Erase all data button, so the two routes never give more guesses at the password than one.
 
 ## Emailing buyers about a release
 
@@ -5740,6 +5826,14 @@ licence, and a client built for test refuses a live one. This is on purpose: the
 test mode, and keep `'mode' => 'live'` (the default) for the release you ship. See
 [the SDK page](/developers/sdk/#test-mode-and-live-mode). If you are a customer, enter your live key.
 
+## Replace file says the public files are not up to date
+
+**What you see.** After you replaced the file of a release, the dialog says the file is replaced but the public update files are still being updated, with **Finish update** or **Retry**. From the command line, the command prints `Refused: accessbay_release_replace_meta_pending.` followed by a plain sentence. It has no HTTP status; the 503 belongs to the REST API only.
+
+**Why.** The new file is stored and signed, but the step that writes the public update files for the version stopped, for example because the server went away or the check of those files failed. Until that is done, the update files still describe the old file, so a site that checks sees a hash that does not match and keeps what it has.
+
+**What to do.** Select **Finish update** and send the same zip again. AccessBay sees that the file is already the stored one, changes nothing else and writes the files. From the command line, run the same `wp accessbay releases replace` command with the same zip, or run `wp accessbay releases repoint <product-id>`. Then run `wp accessbay health` and check that **File storage** and **Release signing** are good. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
+
 ## Find out who changed something
 
 **What you see.** A licence, order, product or setting changed, and you want to know who changed it, when, and how.
@@ -5786,7 +5880,8 @@ A plan in a currency other than the store's, whose price needs more decimals tha
 
 ### On the screens
 
-- **Creating a product.** The new-product form has a **Sell with WooCommerce** switch. It starts on when new orders come from WooCommerce (or from both) and WooCommerce is active, and off otherwise. If WooCommerce can't create the product, the AccessBay product is still saved and you land on its **WooCommerce** tab to retry.
+- **Creating a product.** The new-product form has a **Sell with WooCommerce** switch. It always starts off; you turn it on. Leave it off if your shop already sells the product: connect the existing WooCommerce product by hand on the **Mapping** screen instead, so the shop does not end up with two products. If WooCommerce can't create the product, or already has one, the AccessBay product is still saved and you land on its **WooCommerce** tab.
+- **Already in the shop.** **Sell with WooCommerce** (on the tab or in the form) does not create a second product silently. If a WooCommerce product of any status except trash has the same name (capital letters, extra spaces, backslashes, and curly or straight quotes and dashes make no difference) or the same address (slug), the tab shows it with a link and says to connect it by hand. If you really want a new one, **Create a new one anyway** asks you to confirm. If the product is already connected to a WooCommerce product by hand, nothing creates another: that product can keep selling as it is, and **Manage from AccessBay** on the Mapping screen is optional and may not be available for every product. This holds when the connected product is in the WooCommerce trash too. To have AccessBay create a new one, disconnect the existing product on the Mapping screen. That screen lists every connected product: one in the trash or pending review comes first, shows its status, and can only be disconnected. Or restore it and keep selling it. A product connected only in the other mode (test or live) is shown as a match you may confirm past. The new product is then connected in both modes, and the old connection stays until you switch to that mode and disconnect it. A connection to a product that was deleted for good does not block anything. You only see the product's name and link if you may edit it in WooCommerce.
 - **The WooCommerce tab** shows the sync state (in sync, failed with its reason, or missing in WooCommerce), each plan and whether it is on sale (a subscription plan is listed with the reason it is not), and links to what you still edit in WooCommerce: description, images and categories, the store page, coupons and tax. **Sync now** (it reads **Retry sync** after a failed sync), **Recreate in WooCommerce** and **Stop managing** sit beside the state.
 - **No permission.** If you can't edit the linked product in WooCommerce, the tab says AccessBay did not touch it and nothing changed; ask a shop manager or an administrator.
 - **WooCommerce mapping.** A managed product's row reads **Managed from AccessBay** with a link to its editor and no connect, change or disconnect control. A hand-connected product has **Manage from AccessBay**, which opens the preview described below; the preview warns when AccessBay's own checkout price changes too.
@@ -5936,8 +6031,11 @@ AccessBay can take over a WooCommerce product when all of these hold. The previe
 - It is not downloadable, and none of its variations is: AccessBay hands out the files.
 - License Server is off for it and for each of its variations (see
   [If you used License Server before](#if-you-used-license-server-before)).
-- A variable product varies by one attribute only, and every variation that is on sale is connected to its own
+- A variable product varies by one option only, and every variation that is on sale is connected to its own
   AccessBay price. A simple product is connected at product level.
+  A product that varies by two or more options (for example size and colour) is refused on purpose: a managed product
+  uses one option, called "Plan". Keep it connected by hand, which works as before, or rebuild it in WooCommerce with one
+  option and try again.
 - Every connected price belongs to one AccessBay product, which is active and does not manage another WooCommerce
   product yet.
 - Test and live mode connect it the same way, or only one of them connects it.
@@ -6098,6 +6196,7 @@ the units that were issued are still printed.
 | `wp accessbay releases upload <product-id> <zip>` | Checks a release zip and stores it unpublished. |
 | `wp accessbay releases publish <release>` | Signs and publishes a release, updates the product's `latest.json`, then loads the published update file several times and warns if an answer differs. |
 | `wp accessbay releases yank <release>` | Yanks a published release and points `latest.json` at the newest one left. |
+| `wp accessbay releases replace <release> <zip>` | Replaces the file of a release with a corrected zip of the same version. |
 | `wp accessbay releases resign [<product-id>]` | Signs the manifest of every published, unyanked release again with the current signing key. |
 | `wp accessbay releases repoint <product-id>` | Writes the product's `latest.json` again from its newest published, unyanked stable release. |
 | `wp accessbay releases advise` | Adds, changes or retires a release advisory. |
@@ -6126,12 +6225,24 @@ is safe to run again.
 - `--max-version=<version>`: the highest version covered, included.
 - `--fixed-in=<version>`: the version that fixes it.
 - `--cve=<id>` and `--ghsa=<id>`: a CVE or GitHub advisory id.
-- `--url=<url>`: an https link with more.
+- `--link=<url>`: an https link with more.
 - `--effective-from=<time>`: ISO 8601, in UTC without an offset. The default is now.
 - `--sunset-at=<time>`: ISO 8601, in UTC without an offset. From then on the policy counts as `block`.
 
 `advisories` takes `--active` to leave out retired advisories and `--format` (`table`, `json`, `csv` or `yaml`). See
 [Release advisories](/guide/release-advisories/).
+
+### Replace a release's file
+
+`wp accessbay releases replace <release> [<zip>] [--file=<file>] [--check] [--force --reason=<text>] [--yes]`
+
+- `<zip>`: the corrected package. Give exactly one of `<zip>` and `--file`. Its version must be the release's version.
+- `--file=<file>`: instead of a zip, the uuid of an earlier file of this release (the old file named in the audit log). This puts it back, with the same checks.
+- `--check`: prints the stored and new hashes, the verdict, what was found and any requirement that changes. Nothing is written.
+- `--force`: replace although the version may have been used. Needs `--reason=<text>`, 10 to 500 characters, kept in the audit log. Shell access takes the place of the password.
+- `--yes`: don't ask for confirmation.
+
+A draft is replaced freely. A published release is replaced without `--force` only when its records show no sign of use. Some refusals cannot be forced. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release). If the command says the public files are not up to date, run it again with the same zip, or run `releases repoint <product-id>`.
 
 ## keys
 
@@ -6213,6 +6324,7 @@ AccessBay runs on WooCommerce today and grows into a full store for software and
 
 <ul class="rm-list not-content">
 	<RoadmapItem name="WooCommerce" status="shipped">Paid orders create licences, and refunds and disputes reverse them.</RoadmapItem>
+	<RoadmapItem name="Move from another store" status="next">Bring over products, customers, past orders and licence keys, with a practice run that changes nothing. It does not move recurring billing.</RoadmapItem>
 	<RoadmapItem name="Standalone shop" status="then">Checkout, refunds, invoices and tax rates, with or without WooCommerce.</RoadmapItem>
 	<RoadmapItem name="Coupons" status="then">Discount codes built into the checkout.</RoadmapItem>
 	<RoadmapItem name="Offers" status="later" pro>Buy X get Y, tiered discounts, add-ons and follow-up deals.</RoadmapItem>

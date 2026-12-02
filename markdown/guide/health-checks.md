@@ -310,6 +310,11 @@ Checks the WooCommerce products that AccessBay creates and keeps up to date. It 
 - **Warning: "File storage privacy not confirmed".** AccessBay could not run the test. If you know your web server does not
   serve the folder, tick "I have checked that this folder cannot be opened from the web" on the card and select
   **Confirm folder is private**. Or move the folder as above.
+- **Info: "AccessBay file storage is not tested yet".** The check first ran from the command line (WP-CLI or a server cron
+  job), before AccessBay knew your web server. Downloads stay off. Try to download a file, or to upload a release, in a
+  browser. AccessBay refuses that first try, notes the web server and then runs the test by itself. Wait a minute and try
+  again. To test at once, run `wp accessbay health` after the refused try. Only a refused download or upload does this;
+  opening other pages does not.
 
 ## When checks run
 

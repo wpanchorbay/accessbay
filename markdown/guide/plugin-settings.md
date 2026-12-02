@@ -62,6 +62,10 @@ Settings that offer a choice show readable labels, not raw values.
 The [email setup](/guide/email/) page explains the email settings in context, and
 [Health checks](/guide/health-checks/) explains Delay warning.
 
+## How log retention affects replacing a file
+
+Before AccessBay lets you replace the file of a published release without force, it looks for signs that the version was used. Two of the places it looks are pruned by the **Download log retention** and **Licence timeline retention** settings. If either is shorter than the age of the version (and not 0), older downloads may already be gone from those logs. The check then shows a note saying so. It does not block the replace by itself, but it means "no use was recorded" says less. Keep the logs longer, or set them to 0, if you want that answer to cover more. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
+
 ## The Plugin section
 
 The Plugin section holds the settings about the plugin itself rather than your store. Its on-or-off settings are off

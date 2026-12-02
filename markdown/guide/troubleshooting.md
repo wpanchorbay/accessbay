@@ -40,6 +40,14 @@ licence, and a client built for test refuses a live one. This is on purpose: the
 test mode, and keep `'mode' => 'live'` (the default) for the release you ship. See
 [the SDK page](/developers/sdk/#test-mode-and-live-mode). If you are a customer, enter your live key.
 
+## Replace file says the public files are not up to date
+
+**What you see.** After you replaced the file of a release, the dialog says the file is replaced but the public update files are still being updated, with **Finish update** or **Retry**. From the command line, the command prints `Refused: accessbay_release_replace_meta_pending.` followed by a plain sentence. It has no HTTP status; the 503 belongs to the REST API only.
+
+**Why.** The new file is stored and signed, but the step that writes the public update files for the version stopped, for example because the server went away or the check of those files failed. Until that is done, the update files still describe the old file, so a site that checks sees a hash that does not match and keeps what it has.
+
+**What to do.** Select **Finish update** and send the same zip again. AccessBay sees that the file is already the stored one, changes nothing else and writes the files. From the command line, run the same `wp accessbay releases replace` command with the same zip, or run `wp accessbay releases repoint <product-id>`. Then run `wp accessbay health` and check that **File storage** and **Release signing** are good. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release).
+
 ## Find out who changed something
 
 **What you see.** A licence, order, product or setting changed, and you want to know who changed it, when, and how.

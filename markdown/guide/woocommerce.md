@@ -26,7 +26,8 @@ A plan in a currency other than the store's, whose price needs more decimals tha
 
 ### On the screens
 
-- **Creating a product.** The new-product form has a **Sell with WooCommerce** switch. It starts on when new orders come from WooCommerce (or from both) and WooCommerce is active, and off otherwise. If WooCommerce can't create the product, the AccessBay product is still saved and you land on its **WooCommerce** tab to retry.
+- **Creating a product.** The new-product form has a **Sell with WooCommerce** switch. It always starts off; you turn it on. Leave it off if your shop already sells the product: connect the existing WooCommerce product by hand on the **Mapping** screen instead, so the shop does not end up with two products. If WooCommerce can't create the product, or already has one, the AccessBay product is still saved and you land on its **WooCommerce** tab.
+- **Already in the shop.** **Sell with WooCommerce** (on the tab or in the form) does not create a second product silently. If a WooCommerce product of any status except trash has the same name (capital letters, extra spaces, backslashes, and curly or straight quotes and dashes make no difference) or the same address (slug), the tab shows it with a link and says to connect it by hand. If you really want a new one, **Create a new one anyway** asks you to confirm. If the product is already connected to a WooCommerce product by hand, nothing creates another: that product can keep selling as it is, and **Manage from AccessBay** on the Mapping screen is optional and may not be available for every product. This holds when the connected product is in the WooCommerce trash too. To have AccessBay create a new one, disconnect the existing product on the Mapping screen. That screen lists every connected product: one in the trash or pending review comes first, shows its status, and can only be disconnected. Or restore it and keep selling it. A product connected only in the other mode (test or live) is shown as a match you may confirm past. The new product is then connected in both modes, and the old connection stays until you switch to that mode and disconnect it. A connection to a product that was deleted for good does not block anything. You only see the product's name and link if you may edit it in WooCommerce.
 - **The WooCommerce tab** shows the sync state (in sync, failed with its reason, or missing in WooCommerce), each plan and whether it is on sale (a subscription plan is listed with the reason it is not), and links to what you still edit in WooCommerce: description, images and categories, the store page, coupons and tax. **Sync now** (it reads **Retry sync** after a failed sync), **Recreate in WooCommerce** and **Stop managing** sit beside the state.
 - **No permission.** If you can't edit the linked product in WooCommerce, the tab says AccessBay did not touch it and nothing changed; ask a shop manager or an administrator.
 - **WooCommerce mapping.** A managed product's row reads **Managed from AccessBay** with a link to its editor and no connect, change or disconnect control. A hand-connected product has **Manage from AccessBay**, which opens the preview described below; the preview warns when AccessBay's own checkout price changes too.
@@ -176,8 +177,11 @@ AccessBay can take over a WooCommerce product when all of these hold. The previe
 - It is not downloadable, and none of its variations is: AccessBay hands out the files.
 - License Server is off for it and for each of its variations (see
   [If you used License Server before](#if-you-used-license-server-before)).
-- A variable product varies by one attribute only, and every variation that is on sale is connected to its own
+- A variable product varies by one option only, and every variation that is on sale is connected to its own
   AccessBay price. A simple product is connected at product level.
+  A product that varies by two or more options (for example size and colour) is refused on purpose: a managed product
+  uses one option, called "Plan". Keep it connected by hand, which works as before, or rebuild it in WooCommerce with one
+  option and try again.
 - Every connected price belongs to one AccessBay product, which is active and does not manage another WooCommerce
   product yet.
 - Test and live mode connect it the same way, or only one of them connects it.

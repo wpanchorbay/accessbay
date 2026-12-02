@@ -93,6 +93,7 @@ the units that were issued are still printed.
 | `wp accessbay releases upload <product-id> <zip>` | Checks a release zip and stores it unpublished. |
 | `wp accessbay releases publish <release>` | Signs and publishes a release, updates the product's `latest.json`, then loads the published update file several times and warns if an answer differs. |
 | `wp accessbay releases yank <release>` | Yanks a published release and points `latest.json` at the newest one left. |
+| `wp accessbay releases replace <release> <zip>` | Replaces the file of a release with a corrected zip of the same version. |
 | `wp accessbay releases resign [<product-id>]` | Signs the manifest of every published, unyanked release again with the current signing key. |
 | `wp accessbay releases repoint <product-id>` | Writes the product's `latest.json` again from its newest published, unyanked stable release. |
 | `wp accessbay releases advise` | Adds, changes or retires a release advisory. |
@@ -121,12 +122,24 @@ is safe to run again.
 - `--max-version=<version>`: the highest version covered, included.
 - `--fixed-in=<version>`: the version that fixes it.
 - `--cve=<id>` and `--ghsa=<id>`: a CVE or GitHub advisory id.
-- `--url=<url>`: an https link with more.
+- `--link=<url>`: an https link with more.
 - `--effective-from=<time>`: ISO 8601, in UTC without an offset. The default is now.
 - `--sunset-at=<time>`: ISO 8601, in UTC without an offset. From then on the policy counts as `block`.
 
 `advisories` takes `--active` to leave out retired advisories and `--format` (`table`, `json`, `csv` or `yaml`). See
 [Release advisories](/guide/release-advisories/).
+
+### Replace a release's file
+
+`wp accessbay releases replace <release> [<zip>] [--file=<file>] [--check] [--force --reason=<text>] [--yes]`
+
+- `<zip>`: the corrected package. Give exactly one of `<zip>` and `--file`. Its version must be the release's version.
+- `--file=<file>`: instead of a zip, the uuid of an earlier file of this release (the old file named in the audit log). This puts it back, with the same checks.
+- `--check`: prints the stored and new hashes, the verdict, what was found and any requirement that changes. Nothing is written.
+- `--force`: replace although the version may have been used. Needs `--reason=<text>`, 10 to 500 characters, kept in the audit log. Shell access takes the place of the password.
+- `--yes`: don't ask for confirmation.
+
+A draft is replaced freely. A published release is replaced without `--force` only when its records show no sign of use. Some refusals cannot be forced. See [Replace the file of a release](/guide/products/#replace-the-file-of-a-release). If the command says the public files are not up to date, run it again with the same zip, or run `releases repoint <product-id>`.
 
 ## keys
 

@@ -15,6 +15,7 @@ AccessBay runs on WooCommerce today and grows into a full store for software and
 
 <ul class="rm-list not-content">
 	<RoadmapItem name="WooCommerce" status="shipped">Paid orders create licences, and refunds and disputes reverse them.</RoadmapItem>
+	<RoadmapItem name="Move from another store" status="next">Bring over products, customers, past orders and licence keys, with a practice run that changes nothing. It does not move recurring billing.</RoadmapItem>
 	<RoadmapItem name="Standalone shop" status="then">Checkout, refunds, invoices and tax rates, with or without WooCommerce.</RoadmapItem>
 	<RoadmapItem name="Coupons" status="then">Discount codes built into the checkout.</RoadmapItem>
 	<RoadmapItem name="Offers" status="later" pro>Buy X get Y, tiered discounts, add-ons and follow-up deals.</RoadmapItem>

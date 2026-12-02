@@ -103,6 +103,70 @@ You can also set it through the REST API, with `POST /accessbay/v1/products/{pro
 shows the product's own choice and the mode that applies now. Each change is written to the audit log with the old and
 new value. AccessBay Free and Pro work the same way.
 
+## Check an upload with its SHA-256
+
+Every row of the **Releases** tab, draft or published, shows the SHA-256 of the uploaded zip, shortened to its first and last 8 characters. **Copy SHA-256** copies the whole hash (a screen reader says it was copied), so you can compare it with the hash of the file on your own computer, for example with `sha256sum plugin.zip`. A release with no recorded hash shows a dash.
+
+## Replace the file of a release
+
+Sometimes the zip of a release is wrong: a broken header, a missing file, a wrong requirement. **Replace file of 1.4.0** on a release's row swaps in a corrected zip of the **same version**. It is on every release that is not withdrawn, and needs the `publish_accessbay_releases` capability.
+
+### How to replace
+
+1. Select **Replace file of 1.4.0** and choose the corrected zip. It must carry the same version as the release. A zip with another version is refused.
+2. Select **Check file**. AccessBay inspects the zip and shows the stored file and the new file with their SHA-256 hashes, any requirement that would change (such as **Requires PHP**), and a verdict. Nothing changes yet.
+3. If the file can be replaced, type the version to confirm and select **Replace 1.4.0**.
+
+A draft is replaced freely. A published release keeps its version, its channel and its publish date. Its changelog, readme and requirements come from the new zip. If the new zip is the same file that is already stored, AccessBay says so and changes nothing.
+
+### Safe or forced
+
+AccessBay looks in its records for any sign that the version was used: counted downloads, the download log, used download links, licence timelines, sites activated on this version, a higher one or an unknown one, install reports, release emails that were queued or may still be, and whether the records go back far enough. If it finds none, the file can be replaced.
+
+Two more things count as use, because AccessBay cannot rule it out: a write to the download log that failed (`log_write_failed`), and file storage that is not confirmed to be private (`storage_exposure_unknown`).
+
+Right after a publish, AccessBay may not have worked out yet which buyers to email, and that also counts as use. Wait a few minutes and check the file again. If the answer stays the same, make sure scheduled tasks run on your site.
+
+A record that cannot be read counts as use. So does a version published before AccessBay counted downloads.
+
+If it finds use, the verdict is **This version has been used**. If it finds no use but cannot rule it out, the verdict is **AccessBay cannot show this version was unused**. In both cases the default choice is **Publish a higher version**. **Replace anyway** is open only to a site administrator, who must also give a reason of 10 to 500 characters (kept in the audit log), type the version and enter their current WordPress password.
+
+Some files are refused even then: a withdrawn version, a zip with another version number, a stored file that does not match its record, a signing key that has changed (run `wp accessbay releases resign` first), or file storage that is not ready. A file is also refused when the signing key is not available (`signing_unavailable`), when the signature of the stored file cannot be checked (`signature_unverified`), or when the signed details do not match the stored file (`payload_mismatch`).
+
+In the screen, forcing is a separate step: the button **Replace anyway…** opens a dialog titled **Replace 1.4.0 anyway?**, and its button reads **Replace 1.4.0 anyway**. A refused file has no such button.
+
+### What "No use was recorded" means
+
+It means AccessBay's records show no sign of use of that version, in test mode or live, since the date shown. It does not mean no copy exists. A zip may have been sent by hand, or copied before records were kept, and logs are pruned (see [Plugin settings](/guide/plugin-settings/#how-log-retention-affects-replacing-a-file)). AccessBay can say "no sign of use". It cannot say "no one has it".
+
+### Publish a higher version instead
+
+When the check finds use, publish the corrected zip as the next version, for example 1.4.1. Sites that have 1.4.0 are offered 1.4.1 and update. When in doubt, this is the safer choice even if the check found nothing.
+
+### What buyers and sites see after a replace
+
+- New downloads give the new file. Download links that were open are cancelled. The buyer starts the download again, from the account page or the update screen of their site, and gets a new link for the new file. A download already running finishes with the old file.
+- A site that has not installed the version yet gets the new file. The update files may show the old details for up to a day because of caches.
+- **A site that already installed this version gets no update offer.** Sites are offered only a higher version, and the version number did not change. Such a site keeps the old file until you publish a higher version or the customer reinstalls by hand.
+- The version now has two different files under one number and one publish date. The old file stays stored, out of buyers' reach, and its signature stays valid for anyone who holds both.
+- After each replace of a published release, AccessBay emails the site's administrator address and writes `release.replaced` to the audit log, with both hashes, the reason and who did it. That entry is never pruned.
+
+### If the connection is lost
+
+Stay on the page until the replace has finished. The dialog does not close while it works, and your browser asks before you reload. If the connection drops, or the server's answer cannot be read, AccessBay does not guess: it says that it is not known whether the file was replaced. Select **Check the file again**. If the new file is already stored, the check says so and nothing is replaced twice.
+
+### When the public files are pending
+
+After a replace, AccessBay writes the public update files for the version. If that stops half way, the screen says the file is replaced but the public files are still being updated, and shows **Finish update** (or **Retry**). Select it with the same zip. Until it is done, update checks see a hash that does not match, and sites keep what they have. See [Troubleshooting](/guide/troubleshooting/#replace-file-says-the-public-files-are-not-up-to-date).
+
+### Withdrawn releases and the old file
+
+A withdrawn release cannot be replaced. Publish a new version. After a replace the old file stays stored. From the command line you can put it back (see [Replace a release's file](/guide/wp-cli/#replace-a-releases-file)).
+
+### Through the REST API
+
+`POST /accessbay/v1/releases/{id}/replacement/check` takes the zip (multipart field `package`) and writes nothing. `POST /accessbay/v1/releases/{id}/replacement` replaces the file. Both need the `publish_accessbay_releases` capability. The replace call takes `expected_old_sha256`, `expected_new_sha256` and `confirm` (the version), and for a forced replace also `force`, `reason` and `password`. A forced replace is allowed 5 tries in 15 minutes. These tries are counted together with the tries of the Erase all data button, so the two routes never give more guesses at the password than one.
+
 ## Emailing buyers about a release
 
 When you publish a stable release, AccessBay emails your buyers for you, a few at a time so a large list never floods the mail provider. The product's releases list shows what became of it under each release's status:
